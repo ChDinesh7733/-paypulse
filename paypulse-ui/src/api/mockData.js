@@ -1,0 +1,332 @@
+export const INITIAL_WALLET = {
+  walletId: "wlt_9a2f7c10-482d-419b-98f2-519e83d2c801",
+  userId: "usr_fintech_lead_01",
+  balanceInr: 1248500.50,
+  balanceUsd: 14980.25,
+  currency: "INR",
+  status: "ACTIVE",
+  createdAt: "2026-11-01T08:00:00Z"
+};
+
+export const RECRUITER_DEMO_WALLET = {
+  walletId: "wlt_recruiter_demo_50k",
+  userId: "usr_recruiter_prime_01",
+  balanceInr: 50000.00,
+  balanceUsd: 600.24,
+  currency: "INR",
+  status: "ACTIVE",
+  createdAt: "2026-11-11T11:00:00Z"
+};
+
+export const RECRUITER_DEMO_TRANSACTIONS = [
+  {
+    id: "tx_held_00",
+    referenceId: "PAY-20261126-990",
+    recipient: "UPI Outward Settlement Corridor (HDFC)",
+    recipientInitials: "UP",
+    amountInr: 250000.00,
+    amountUsd: 3001.20,
+    type: "DEBIT",
+    status: "PENDING_APPROVAL",
+    heldReason: "Requires Dual-Control Checker (Admin) Authorization: High-value transaction > ₹50,000",
+    requiresApproval: true,
+    makerRole: "Alex Morgan (Treasury Officer / Maker)",
+    timestamp: "2026-11-26T14:02:11.402Z",
+    description: "High-ticket liquidity outbound hold pending Admin Checker authorization",
+    traceId: "trc_maker_held_01",
+    merkleRoot: "0x8f7b3c2e140d5889a7a972138b0e6fc851b4421b93f2ad304918e77df021b72e",
+    signature: "0x3045022100e4c6b812f831b72e0a294819d4e21a8c9b31f7c5e2194812f831b72e",
+    isAgent: false
+  },
+  {
+    id: "tx_agent_01",
+    referenceId: "PAY-20261126-991",
+    recipient: "Procurement Bot Alpha (AWS Spot Compute)",
+    recipientInitials: "PB",
+    amountInr: 12500.00,
+    amountUsd: 150.06,
+    type: "DEBIT",
+    status: "SUCCESS",
+    timestamp: "2026-11-26T14:01:45.819Z",
+    description: "Autonomous cloud spot instances procurement under Biscuit Token bis_tok_alpha_50k",
+    traceId: "trc_agent_alpha_01",
+    merkleRoot: "0x8f7b3c2e140d5889a7a972138b0e6fc851b4421b93f2ad304918e77df021b72e",
+    signature: "0x3045022100c19a42f56ba910c5e2194812f831b72e0a294819d4e21a8c9b31f7c5",
+    isAgent: true,
+    agentName: "Procurement Bot Alpha",
+    biscuitToken: "bis_tok_alpha_50k"
+  },
+  {
+    id: "tx_agent_02",
+    referenceId: "PAY-20261126-992",
+    recipient: "Treasury Rebalance Bot (Fedwire Sweep)",
+    recipientInitials: "TR",
+    amountInr: 75000.00,
+    amountUsd: 900.36,
+    type: "CREDIT",
+    status: "SUCCESS",
+    timestamp: "2026-11-26T13:58:30.105Z",
+    description: "Autonomous overnight cash sweep yield accrual (BISCUIT: bis_tok_trsy_500k)",
+    traceId: "trc_agent_trsy_02",
+    merkleRoot: "0x8f7b3c2e140d5889a7a972138b0e6fc851b4421b93f2ad304918e77df021b72e",
+    signature: "0x30450221008d51e742f1a910c5e2194812f831b72e0a294819d4e21a8c9b31f7c5",
+    isAgent: true,
+    agentName: "Treasury Rebalance Bot",
+    biscuitToken: "bis_tok_trsy_500k"
+  },
+  {
+    id: "tx_rec_01",
+    referenceId: "PAY-20261111-001",
+    recipient: "Stripe Treasury Core",
+    recipientInitials: "ST",
+    amountInr: 5000.00,
+    amountUsd: 60.00,
+    type: "DEBIT",
+    status: "SUCCESS",
+    timestamp: "2026-11-26T13:45:00.312Z",
+    description: "Multi-currency FX clearing corridor",
+    traceId: "trc_rec_a1",
+    merkleRoot: "0x8f7b3c2e140d5889a7a972138b0e6fc851b4421b93f2ad304918e77df021b72e",
+    signature: "0x3045022100a8b9c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6",
+    isAgent: false
+  },
+  {
+    id: "tx_rec_02",
+    referenceId: "PAY-20261111-002",
+    recipient: "RazorpayX Escrow Account",
+    recipientInitials: "RX",
+    amountInr: 20000.00,
+    amountUsd: 240.00,
+    type: "CREDIT",
+    status: "SUCCESS",
+    timestamp: "2026-11-11T10:30:12Z",
+    description: "Merchant collections batch via IMPS/NEFT",
+    traceId: "trc_rec_a2"
+  },
+  {
+    id: "tx_rec_03",
+    referenceId: "PAY-20261111-003",
+    recipient: "Citibank Singapore Node",
+    recipientInitials: "CS",
+    amountInr: 2500.00,
+    amountUsd: 30.00,
+    type: "DEBIT",
+    status: "REVERSED",
+    timestamp: "2026-11-11T10:15:45Z",
+    description: "Saga bank timeout compensated rollback",
+    traceId: "trc_rec_a3"
+  },
+  {
+    id: "tx_rec_04",
+    referenceId: "PAY-20261111-004",
+    recipient: "AWS Infrastructure Cloud",
+    recipientInitials: "AW",
+    amountInr: 1200.00,
+    amountUsd: 14.40,
+    type: "DEBIT",
+    status: "SUCCESS",
+    timestamp: "2026-11-11T09:50:00Z",
+    description: "Kafka Broker & EKS cluster billing",
+    traceId: "trc_rec_a4"
+  },
+  {
+    id: "tx_rec_05",
+    referenceId: "PAY-20261111-005",
+    recipient: "Sequoia Capital Liquidity",
+    recipientInitials: "SC",
+    amountInr: 35000.00,
+    amountUsd: 420.00,
+    type: "CREDIT",
+    status: "SUCCESS",
+    timestamp: "2026-11-11T09:20:00Z",
+    description: "Liquidity reserve allocation infusion",
+    traceId: "trc_rec_a5"
+  },
+  {
+    id: "tx_rec_06",
+    referenceId: "PAY-20261111-006",
+    recipient: "JP Morgan Chase Fedwire",
+    recipientInitials: "JM",
+    amountInr: 8400.00,
+    amountUsd: 100.80,
+    type: "DEBIT",
+    status: "SUCCESS",
+    timestamp: "2026-11-11T08:55:00Z",
+    description: "Cross-border institutional wire settlement",
+    traceId: "trc_rec_a6"
+  },
+  {
+    id: "tx_rec_07",
+    referenceId: "PAY-20261111-007",
+    recipient: "Goldman Sachs Prime Brokerage",
+    recipientInitials: "GS",
+    amountInr: 12000.00,
+    amountUsd: 144.00,
+    type: "CREDIT",
+    status: "SUCCESS",
+    timestamp: "2026-11-11T08:10:00Z",
+    description: "Overnight repo market liquidity credit",
+    traceId: "trc_rec_a7"
+  },
+  {
+    id: "tx_rec_08",
+    referenceId: "PAY-20261111-008",
+    recipient: "HDFC Bank Direct RTGS",
+    recipientInitials: "HD",
+    amountInr: 15000.00,
+    amountUsd: 180.00,
+    type: "CREDIT",
+    status: "SUCCESS",
+    timestamp: "2026-11-11T07:45:00Z",
+    description: "Corporate banking RTGS inward settlement",
+    traceId: "trc_rec_a8"
+  },
+  {
+    id: "tx_rec_09",
+    referenceId: "PAY-20261111-009",
+    recipient: "Google Cloud Kubernetes Cluster",
+    recipientInitials: "GC",
+    amountInr: 3100.00,
+    amountUsd: 37.20,
+    type: "DEBIT",
+    status: "SUCCESS",
+    timestamp: "2026-11-11T07:10:00Z",
+    description: "Microservices gateway ingress bandwidth",
+    traceId: "trc_rec_a9"
+  },
+  {
+    id: "tx_rec_10",
+    referenceId: "PAY-20261111-010",
+    recipient: "Pine Labs POS Settlement",
+    recipientInitials: "PL",
+    amountInr: 9800.00,
+    amountUsd: 117.60,
+    type: "CREDIT",
+    status: "SUCCESS",
+    timestamp: "2026-11-11T06:30:00Z",
+    description: "Omnichannel retail card batch credit",
+    traceId: "trc_rec_a10"
+  },
+  {
+    id: "tx_rec_11",
+    referenceId: "PAY-20261111-011",
+    recipient: "Bloomberg Terminal Market Feed",
+    recipientInitials: "BB",
+    amountInr: 1850.00,
+    amountUsd: 22.20,
+    type: "DEBIT",
+    status: "SUCCESS",
+    timestamp: "2026-11-11T05:50:00Z",
+    description: "Live tick-by-tick FX market quote subscription",
+    traceId: "trc_rec_a11"
+  },
+  {
+    id: "tx_rec_12",
+    referenceId: "PAY-20261111-012",
+    recipient: "Datadog Observability Ingestion",
+    recipientInitials: "DD",
+    amountInr: 650.00,
+    amountUsd: 7.80,
+    type: "DEBIT",
+    status: "SUCCESS",
+    timestamp: "2026-11-11T05:15:00Z",
+    description: "Distributed APM trace pipeline telemetry",
+    traceId: "trc_rec_a12"
+  },
+  {
+    id: "tx_rec_13",
+    referenceId: "PAY-20261111-013",
+    recipient: "Snowflake Data Warehouse Payout",
+    recipientInitials: "SF",
+    amountInr: 2400.00,
+    amountUsd: 28.80,
+    type: "DEBIT",
+    status: "SUCCESS",
+    timestamp: "2026-11-11T04:40:00Z",
+    description: "Audit ledger data mart aggregation query compute",
+    traceId: "trc_rec_a13"
+  },
+  {
+    id: "tx_rec_14",
+    referenceId: "PAY-20261111-014",
+    recipient: "ICICI Bank Merchant Ingress",
+    recipientInitials: "IC",
+    amountInr: 25000.00,
+    amountUsd: 300.00,
+    type: "CREDIT",
+    status: "SUCCESS",
+    timestamp: "2026-11-11T04:00:00Z",
+    description: "UPI Autopay settlement pool reconciliation",
+    traceId: "trc_rec_a14"
+  },
+  {
+    id: "tx_rec_15",
+    referenceId: "PAY-20261111-015",
+    recipient: "Redlock Distributed Mutex Settlement",
+    recipientInitials: "RL",
+    amountInr: 1000.00,
+    amountUsd: 12.00,
+    type: "DEBIT",
+    status: "SUCCESS",
+    timestamp: "2026-11-11T03:30:00Z",
+    description: "Zero double-spend invariant verification disbursement",
+    traceId: "trc_rec_a15"
+  }
+];
+
+export const INITIAL_TRANSACTIONS = RECRUITER_DEMO_TRANSACTIONS;
+
+export const VOLUME_CHART_DATA = [
+  { time: "04:00", volume: 180000, settled: 175000, failedHeld: 5000, fee: 360 },
+  { time: "06:00", volume: 320000, settled: 310000, failedHeld: 10000, fee: 640 },
+  { time: "08:00", volume: 650000, settled: 642000, failedHeld: 8000, fee: 1300 },
+  { time: "10:00", volume: 920000, settled: 915000, failedHeld: 5000, fee: 1840 },
+  { time: "12:00", volume: 1248500, settled: 1238000, failedHeld: 10500, fee: 2490 },
+  { time: "14:00", volume: 1100000, settled: 1090000, failedHeld: 10000, fee: 2200 },
+  { time: "16:00", volume: 1350000, settled: 1340000, failedHeld: 10000, fee: 2700 },
+  { time: "18:00", volume: 1520000, settled: 1510000, failedHeld: 10000, fee: 3040 },
+  { time: "20:00", volume: 1480000, settled: 1472000, failedHeld: 8000, fee: 2960 }
+];
+
+export const MOCK_KAFKA_EVENTS = [
+  {
+    eventId: "evt_10a9b2c3",
+    eventType: "PAYMENT_INITIATED",
+    partition: 1,
+    offset: 14920,
+    timestamp: "10:24:02.105",
+    txId: "tx_981a2f40-3b12",
+    amount: "₹1,25,000",
+    status: "PENDING"
+  },
+  {
+    eventId: "evt_20b8c3d4",
+    eventType: "WALLET_DEBITED",
+    partition: 1,
+    offset: 14921,
+    timestamp: "10:24:02.138",
+    txId: "tx_981a2f40-3b12",
+    amount: "₹1,25,000",
+    status: "PROCESSING"
+  },
+  {
+    eventId: "evt_30c7d4e5",
+    eventType: "WALLET_CREDITED",
+    partition: 2,
+    offset: 8940,
+    timestamp: "10:24:02.180",
+    txId: "tx_981a2f40-3b12",
+    amount: "₹1,25,000",
+    status: "PROCESSING"
+  },
+  {
+    eventId: "evt_40d6e5f6",
+    eventType: "PAYMENT_COMPLETED",
+    partition: 1,
+    offset: 14922,
+    timestamp: "10:24:02.195",
+    txId: "tx_981a2f40-3b12",
+    amount: "₹1,25,000",
+    status: "COMPLETED"
+  }
+];

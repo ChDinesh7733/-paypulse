@@ -1,0 +1,14 @@
+package com.paypulse.frontier.sce.model;
+
+public enum CrossRailStatus {
+    INITIALIZED,
+    COMPLIANCE_ATTACHED,
+    SOURCE_RESERVE_LOCKED,
+    ORACLE_ARBITRATED,
+    DEST_DISPATCHED,
+    DEST_SETTLED,
+    SETTLED_ATOMICALLY,
+    ROLLBACK_INITIATED,
+    ROLLED_BACK_COMPENSATED,
+    FAILED
+}

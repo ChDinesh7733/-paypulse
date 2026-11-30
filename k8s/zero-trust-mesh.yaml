@@ -1,0 +1,168 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: paypulse-production
+  labels:
+    app.kubernetes.io/part-of: paypulse
+    security.paypulse.io/compliance: pci-dss-4.0
+    security.paypulse.io/profile: zero-trust-default-deny
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-cde-mtls-traffic
+  namespace: paypulse-production
+  labels:
+    app.kubernetes.io/part-of: paypulse
+    security.paypulse.io/compliance: pci-dss-4.0-cde
+    security.paypulse.io/profile: zero-trust-cde-mesh
+spec:
+  podSelector:
+    matchLabels:
+      security.paypulse.io/zone: cde-isolated
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Allow mTLS ingress strictly from authenticated CDE peers and API Gateway
+    - from:
+        - podSelector:
+            matchLabels:
+              security.paypulse.io/zone: cde-isolated
+        - podSelector:
+            matchLabels:
+              app: api-gateway
+      ports:
+        - protocol: TCP
+          port: 8094
+        - protocol: TCP
+          port: 8099
+        - protocol: TCP
+          port: 8101
+        - protocol: TCP
+          port: 8102
+        - protocol: TCP
+          port: 8103
+        - protocol: TCP
+          port: 8104
+  egress:
+    # Allow egress strictly to internal CDE peers, cluster DNS, and PostgreSQL
+    - to:
+        - podSelector:
+            matchLabels:
+              security.paypulse.io/zone: cde-isolated
+      ports:
+        - protocol: TCP
+          port: 8101
+        - protocol: TCP
+          port: 8102
+        - protocol: TCP
+          port: 8103
+        - protocol: TCP
+          port: 8104
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontier-sce-engine
+  namespace: paypulse-production
+  labels:
+    app: frontier-sce-engine
+    security.paypulse.io/zone: cde-isolated
+    security.paypulse.io/compliance: pci-dss-4.0-cde
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: frontier-sce-engine
+  template:
+    metadata:
+      labels:
+        app: frontier-sce-engine
+        security.paypulse.io/zone: cde-isolated
+        security.paypulse.io/compliance: pci-dss-4.0-cde
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: role
+                    operator: In
+                    values:
+                      - cde-isolated-node
+      tolerations:
+        - key: "node.kubernetes.io/cde-isolated"
+          operator: "Equal"
+          value: "true"
+          effect: "NoSchedule"
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: frontier-sce-engine
+          image: paypulse/frontier-sce-engine:1.0.0-SNAPSHOT
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8101
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1024Mi"
+          volumeMounts:
+            - name: tmp-volume
+              mountPath: /tmp
+            - name: worm-audit-volume
+              mountPath: /var/log/paypulse/audit
+      volumes:
+        - name: tmp-volume
+          emptyDir: {}
+        - name: worm-audit-volume
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontier-sce-engine
+  namespace: paypulse-production
+  labels:
+    app: frontier-sce-engine
+    security.paypulse.io/zone: cde-isolated
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8101
+      targetPort: 8101
+      protocol: TCP
+      name: http
+  selector:
+    app: frontier-sce-engine

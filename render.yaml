@@ -1,0 +1,27 @@
+# ==============================================================================
+# PayPulse Unified Cloud Deployment Blueprint (Render.com)
+# Single-Link Unified Web Service: Serves React 18 3D UI + FastAPI Engine + Docs
+# ==============================================================================
+services:
+  # Single Unified Web Service (Serves UI on /, OpenAPI on /docs, and APIs on /api/*)
+  - type: web
+    name: paypulse
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: "cd frontend && npm install && npm run build && cd ../fastapi-backend && pip install -r requirements.txt"
+    startCommand: "cd fastapi-backend && uvicorn main:app --host 0.0.0.0 --port $PORT"
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: SMT_GUARD_ENABLED
+        value: "true"
+      - key: PQC_HYBRID_ENABLED
+        value: "true"
+      - key: CRDT_LEDGER_ENABLED
+        value: "true"
+      - key: ZK402_ENABLED
+        value: "true"
+      - key: POLI_ENABLED
+        value: "true"

@@ -1,0 +1,254 @@
+{
+  "info": {
+    "name": "PayPulse - Distributed FinTech Payment Engine",
+    "description": "Enterprise end-to-end FinTech API collection for PayPulse microservices through API Gateway (Port 8080)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "walletAId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "walletBId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "paymentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "idempotencyKey",
+      "value": "IDEMP-DEMO-001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Wallet & Ledger Operations",
+      "item": [
+        {
+          "name": "1. Create Source Wallet A",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.walletId) {",
+                  "    pm.collectionVariables.set('walletAId', json.data.walletId);",
+                  "    console.log('Wallet A ID saved:', json.data.walletId);",
+                  "}",
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{$guid}}\",\n  \"currency\": \"USD\",\n  \"initialBalance\": 500.00\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/wallets"
+          }
+        },
+        {
+          "name": "2. Create Target Wallet B",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.walletId) {",
+                  "    pm.collectionVariables.set('walletBId', json.data.walletId);",
+                  "    console.log('Wallet B ID saved:', json.data.walletId);",
+                  "}",
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{$guid}}\",\n  \"currency\": \"USD\",\n  \"initialBalance\": 50.00\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/wallets"
+          }
+        },
+        {
+          "name": "3. Get Wallet A Balance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/wallets/{{walletAId}}"
+          }
+        },
+        {
+          "name": "4. Top Up Wallet A (+$200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"walletId\": \"{{walletAId}}\",\n  \"amount\": 200.00,\n  \"currency\": \"USD\",\n  \"referenceId\": \"TOPUP-{{$timestamp}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/wallets/{{walletAId}}/top-up"
+          }
+        },
+        {
+          "name": "5. P2P Direct Double-Entry Transfer (A -> B $100)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceWalletId\": \"{{walletAId}}\",\n  \"targetWalletId\": \"{{walletBId}}\",\n  \"amount\": 100.00,\n  \"currency\": \"USD\",\n  \"description\": \"Direct P2P Settlement\",\n  \"referenceId\": \"P2P-{{$timestamp}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/wallets/transfer"
+          }
+        },
+        {
+          "name": "6. Get Chronological Ledger Statement for Wallet A",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/wallets/{{walletAId}}/ledger"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Payment & Saga Operations",
+      "item": [
+        {
+          "name": "1. Initiate Idempotent Payment (Saga)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.paymentId) {",
+                  "    pm.collectionVariables.set('paymentId', json.data.paymentId);",
+                  "    console.log('Payment ID saved:', json.data.paymentId);",
+                  "}",
+                  "pm.test('Payment is COMPLETED or ACCEPTED', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 202]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idempotencyKey\": \"{{idempotencyKey}}\",\n  \"sourceWalletId\": \"{{walletAId}}\",\n  \"targetWalletId\": \"{{walletBId}}\",\n  \"amount\": 150.00,\n  \"currency\": \"USD\",\n  \"description\": \"Invoice Settlement #4401\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/payments"
+          }
+        },
+        {
+          "name": "2. Network Retry (Verify Idempotency - Zero Double Charge)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Duplicate request returns identical cached payment without error', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.data.paymentId).to.eql(pm.collectionVariables.get('paymentId'));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idempotencyKey\": \"{{idempotencyKey}}\",\n  \"sourceWalletId\": \"{{walletAId}}\",\n  \"targetWalletId\": \"{{walletBId}}\",\n  \"amount\": 150.00,\n  \"currency\": \"USD\",\n  \"description\": \"Invoice Settlement #4401\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/payments"
+          }
+        },
+        {
+          "name": "3. Get Payment Details by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/payments/{{paymentId}}"
+          }
+        },
+        {
+          "name": "4. Get Payment Details by Idempotency Key",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/payments/by-idempotency/{{idempotencyKey}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Notification & Audit Operations",
+      "item": [
+        {
+          "name": "1. Download PDF Settlement Receipt",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/notifications/receipts/{{paymentId}}"
+          }
+        },
+        {
+          "name": "2. Get Immutable Audit Trail for Transaction",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/notifications/audit/{{paymentId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

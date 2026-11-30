@@ -1,0 +1,116 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: paypulse-outbox-consumer
+  namespace: paypulse-system
+  labels:
+    app.kubernetes.io/name: paypulse-outbox-consumer
+    app.kubernetes.io/part-of: paypulse
+    app.kubernetes.io/component: stateless-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: paypulse-outbox-consumer
+  template:
+    metadata:
+      labels:
+        app: paypulse-outbox-consumer
+        app.kubernetes.io/component: stateless-worker
+    spec:
+      containers:
+        - name: consumer
+          image: paypulse/outbox-consumer:v2.4.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "paypulse-kafka.paypulse-system.svc.cluster.local:9092"
+            - name: CONSUMER_GROUP
+              value: "paypulse-outbox-group"
+            - name: TOPIC_NAME
+              value: "outbox.events"
+            - name: DB_CONNECTION_URL
+              valueFrom:
+                secretKeyRef:
+                  name: paypulse-db-credentials
+                  key: database-url
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 15
+---
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: paypulse-kafka-auth
+  namespace: paypulse-system
+spec:
+  secretTargetRef:
+    - parameter: sasl
+      name: paypulse-kafka-secrets
+      key: sasl-config
+    - parameter: tls
+      name: paypulse-kafka-secrets
+      key: tls-config
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: paypulse-outbox-scaledobject
+  namespace: paypulse-system
+  labels:
+    app.kubernetes.io/name: paypulse-outbox-consumer
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: paypulse-outbox-consumer
+  pollingInterval: 5
+  cooldownPeriod: 30
+  minReplicaCount: 1
+  maxReplicaCount: 10
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          policies:
+            - type: Percent
+              value: 100
+              periodSeconds: 15
+            - type: Pods
+              value: 4
+              periodSeconds: 15
+          selectPolicy: Max
+        scaleDown:
+          stabilizationWindowSeconds: 30
+          policies:
+            - type: Percent
+              value: 50
+              periodSeconds: 15
+          selectPolicy: Min
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: "paypulse-kafka.paypulse-system.svc.cluster.local:9092"
+        consumerGroup: "paypulse-outbox-group"
+        topic: "outbox.events"
+        lagThreshold: "10"
+        offsetResetPolicy: "latest"
+      authenticationRef:
+        name: paypulse-kafka-auth

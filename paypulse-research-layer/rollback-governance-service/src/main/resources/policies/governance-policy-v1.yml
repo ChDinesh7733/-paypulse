@@ -1,0 +1,43 @@
+policyId: "POLICY-GOV-V1"
+version: "1.0.0"
+name: "Institutional Agent & Settlement Rollback Governance Policy"
+description: "Executes the 5 governance dimensions for autonomous settlement rollbacks and dispute routing"
+
+# Dimension 1: Trigger Authority
+allowedTriggerAuthorities:
+  - "CLIENT"
+  - "COUNTERPARTY"
+  - "ESCROW_AGENT"
+  - "ARBITRATOR"
+  - "MULTI_SIG"
+
+# Dimension 4: Temporal Boundaries
+temporalBoundaries:
+  maxRollbackWindowMs: 86400000     # 24 hours
+  coolingOffPeriodMs: 30000          # 30 seconds
+
+# Dimension 2 (Conditions), Dimension 3 (Evidence), Dimension 5 (Pathways)
+rules:
+  - ruleId: "RULE-NON-DELIVERY"
+    eligibleCondition: "NON_DELIVERY"
+    requiredEvidenceStandard: "SIGNED_ATTESTATION"
+    outcomePathway: "AUTO_ROLLBACK"
+    description: "Paid and never delivered. Eligible for automated Saga compensating settlement."
+
+  - ruleId: "RULE-DEADLINE-BREACH"
+    eligibleCondition: "DEADLINE_BREACH"
+    requiredEvidenceStandard: "TIMEOUT_PROOF"
+    outcomePathway: "AUTO_ROLLBACK"
+    description: "Settlement deadline breached without delivery. Automatically compensated."
+
+  - ruleId: "RULE-DELIVERED-UNSATISFACTORY"
+    eligibleCondition: "DELIVERED_UNSATISFACTORY"
+    requiredEvidenceStandard: "SIGNED_ATTESTATION"
+    outcomePathway: "ADJUDICATION"
+    description: "Delivered but claim of unsatisfactory quality. Routed to adjudication; auto-rollback forbidden."
+
+  - ruleId: "RULE-EQUIVOCATION"
+    eligibleCondition: "EQUIVOCATION"
+    requiredEvidenceStandard: "CRYPTOGRAPHIC_EVIDENCE_BUNDLE"
+    outcomePathway: "ADJUDICATION"
+    description: "Conflicting signatures or double-spend attempt. Routed to adjudication tribunal."

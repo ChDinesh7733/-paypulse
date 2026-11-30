@@ -1,0 +1,43 @@
+server:
+  port: 8101
+
+spring:
+  application:
+    name: frontier-sce-engine
+  datasource:
+    url: jdbc:h2:mem:frontier_sce_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driverClassName: org.h2.Driver
+    username: sa
+    password: 
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+paypulse:
+  frontier:
+    sce:
+      engine-id: SCE-NODE-ALPHA-01
+      validity-window-ms: 120000
+      default-protocol-fee-bps: 2.5
+      treasury-reserve-account: "TREASURY_RESERVE_PAYPULSE_GLOBAL"
+      oracle:
+        arbitration-deviation-threshold-pct: 0.5
+        staleness-tolerance-ms: 30000
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

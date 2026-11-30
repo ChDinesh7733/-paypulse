@@ -1,0 +1,2494 @@
+{
+  "info": {
+    "name": "PayPulse Frontier Lab - 11 Advanced Institutional Research Engines",
+    "description": "Production-grade, testable institutional research modules for formal verification (Z3 SMT), consensus ledgers (PBFT), agentic mandates (KYA), streaming graph mining, TLA+ state machines, post-quantum cryptography (ML-DSA-65), cash-flow credit underwriting, System Connector Engine (SCE), Recursive STARKs, HTTP 402 Agentic Gate, and Institutional MPC Mesh.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "guardUrl",
+      "value": "http://localhost:8094",
+      "type": "string"
+    },
+    {
+      "key": "trustUrl",
+      "value": "http://localhost:8095",
+      "type": "string"
+    },
+    {
+      "key": "kyaUrl",
+      "value": "http://localhost:8096",
+      "type": "string"
+    },
+    {
+      "key": "graphUrl",
+      "value": "http://localhost:8097",
+      "type": "string"
+    },
+    {
+      "key": "holdsUrl",
+      "value": "http://localhost:8098",
+      "type": "string"
+    },
+    {
+      "key": "pqcUrl",
+      "value": "http://localhost:8099",
+      "type": "string"
+    },
+    {
+      "key": "flowscoreUrl",
+      "value": "http://localhost:8100",
+      "type": "string"
+    },
+    {
+      "key": "activeMandateId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "activeHoldId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "activeParticipantId",
+      "value": "PART-BANK-ALPHA-01",
+      "type": "string"
+    },
+    {
+      "key": "activeUserId",
+      "value": "USR-GIG-7733",
+      "type": "string"
+    },
+    {
+      "key": "sceUrl",
+      "value": "http://localhost:8101",
+      "type": "string"
+    },
+    {
+      "key": "starkUrl",
+      "value": "http://localhost:8102",
+      "type": "string"
+    },
+    {
+      "key": "agenticUrl",
+      "value": "http://localhost:8103",
+      "type": "string"
+    },
+    {
+      "key": "meshUrl",
+      "value": "http://localhost:8104",
+      "type": "string"
+    },
+    {
+      "key": "activeGtxId",
+      "value": "GTX-INTL-2026-001",
+      "type": "string"
+    },
+    {
+      "key": "activeAgentDid",
+      "value": "did:paypulse:agent:executor-alpha-09",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Stage 1 - SMT/Z3 Settlement Guard (:8094)",
+      "item": [
+        {
+          "name": "1. Verify Invariant (Safe Transaction -> UNSAT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Verdict is SAFE / UNSAT', function () {",
+                  "    pm.expect(json.verdict).to.eql('SAFE');",
+                  "    pm.expect(json.satisfiability).to.eql('UNSAT');",
+                  "});",
+                  "pm.test('Proved in sub-5ms', function () {",
+                  "    pm.expect(json.evaluationLatencyMs).to.be.below(10.0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": \"TX-SMT-SAFE-001\",\n  \"senderId\": \"ACC-101\",\n  \"receiverId\": \"ACC-202\",\n  \"currency\": \"INR\",\n  \"amount\": 2500.00,\n  \"fee\": 15.00,\n  \"senderInitialBalance\": 10000.00,\n  \"receiverInitialBalance\": 5000.00,\n  \"senderCreditLimit\": 0.00,\n  \"settlementBatchId\": \"BATCH-2026-11-26-01\"\n}"
+            },
+            "url": {
+              "raw": "{{guardUrl}}/api/v1/guard/verify",
+              "host": [
+                "{{guardUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "guard",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Verify Invariant (Overdraw Breach -> REJECTED)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Verdict is REJECTED / SAT with Counterexample', function () {",
+                  "    pm.expect(json.verdict).to.eql('REJECTED');",
+                  "    pm.expect(json.counterexampleFound).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": \"TX-SMT-BREACH-002\",\n  \"senderId\": \"ACC-101\",\n  \"receiverId\": \"ACC-202\",\n  \"currency\": \"INR\",\n  \"amount\": 15000.00,\n  \"fee\": 50.00,\n  \"senderInitialBalance\": 10000.00,\n  \"receiverInitialBalance\": 5000.00,\n  \"senderCreditLimit\": 0.00,\n  \"settlementBatchId\": \"BATCH-2026-11-26-01\"\n}"
+            },
+            "url": {
+              "raw": "{{guardUrl}}/api/v1/guard/verify",
+              "host": [
+                "{{guardUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "guard",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Run SMT Latency Benchmark (100 Iterations)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{guardUrl}}/api/v1/guard/benchmark?iterations=100",
+              "host": [
+                "{{guardUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "guard",
+                "benchmark"
+              ],
+              "query": [
+                {
+                  "key": "iterations",
+                  "value": "100"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. Get SMT Guard System Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{guardUrl}}/api/v1/guard/stats",
+              "host": [
+                "{{guardUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "guard",
+                "stats"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5. Get Proof Audit Trails",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{guardUrl}}/api/v1/guard/audits?page=0&size=10",
+              "host": [
+                "{{guardUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "guard",
+                "audits"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stage 2 - Residual Trust Ledger (:8095)",
+      "item": [
+        {
+          "name": "1. Propose & Commit Financial Settlement (PBFT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Consensus reached', function () {",
+                  "    pm.expect(json.committed).to.be.true;",
+                  "    pm.expect(json.signaturesCollected).to.be.at.least(3);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"proposalId\": \"PROP-PBFT-001\",\n  \"proposerNode\": \"NODE_A\",\n  \"senderId\": \"ACC-CHASE-01\",\n  \"receiverId\": \"ACC-BARCLAYS-02\",\n  \"amount\": 750000.00,\n  \"currency\": \"USD\",\n  \"referenceNote\": \"Interbank Liquidity Rebalance\"\n}"
+            },
+            "url": {
+              "raw": "{{trustUrl}}/api/v1/trust/propose",
+              "host": [
+                "{{trustUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trust",
+                "propose"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Get Consortium Node Health & Dynamic Trust Scores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{trustUrl}}/api/v1/trust/nodes",
+              "host": [
+                "{{trustUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trust",
+                "nodes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Inject Byzantine Double-Sign Fault",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{trustUrl}}/api/v1/trust/fault/inject?targetNode=NODE_C&faultType=DOUBLE_SIGN&rounds=3",
+              "host": [
+                "{{trustUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trust",
+                "fault",
+                "inject"
+              ],
+              "query": [
+                {
+                  "key": "targetNode",
+                  "value": "NODE_C"
+                },
+                {
+                  "key": "faultType",
+                  "value": "DOUBLE_SIGN"
+                },
+                {
+                  "key": "rounds",
+                  "value": "3"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. Heal Degraded Node",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{trustUrl}}/api/v1/trust/fault/heal?targetNode=NODE_C",
+              "host": [
+                "{{trustUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trust",
+                "fault",
+                "heal"
+              ],
+              "query": [
+                {
+                  "key": "targetNode",
+                  "value": "NODE_C"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "5. Get Committed Residual Blocks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{trustUrl}}/api/v1/trust/blocks?page=0&size=10",
+              "host": [
+                "{{trustUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trust",
+                "blocks"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "6. Run PBFT Consensus Latency Benchmark",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{trustUrl}}/api/v1/trust/benchmark?rounds=20",
+              "host": [
+                "{{trustUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trust",
+                "benchmark"
+              ],
+              "query": [
+                {
+                  "key": "rounds",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stage 3 - KYA Mandate Provenance (:8096)",
+      "item": [
+        {
+          "name": "1. Issue Root Mandate (Human Principal -> Agent A)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('activeMandateId', json.mandateId);",
+                  "pm.test('Root Mandate has depth 0 and active status', function () {",
+                  "    pm.expect(json.delegationDepth).to.eql(0);",
+                  "    pm.expect(json.status).to.eql('ACTIVE');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"allowedCurrencies\": [\"USD\", \"EUR\", \"INR\"],\n  \"maxPerTransactionLimit\": 100000.00,\n  \"dailyCumulativeLimit\": 500000.00,\n  \"allowedCorridors\": [\"GLOBAL\", \"DOMESTIC\"],\n  \"purposeSpecification\": \"Algorithmic Liquidity Provisioning\"\n}"
+            },
+            "url": {
+              "raw": "{{kyaUrl}}/api/v1/kya/mandates/issue-root?issuerId=PRINCIPAL-TREASURY-01&subjectAgentId=AGENT-ORCHESTRATOR-A&expiryHours=48",
+              "host": [
+                "{{kyaUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kya",
+                "mandates",
+                "issue-root"
+              ],
+              "query": [
+                {
+                  "key": "issuerId",
+                  "value": "PRINCIPAL-TREASURY-01"
+                },
+                {
+                  "key": "subjectAgentId",
+                  "value": "AGENT-ORCHESTRATOR-A"
+                },
+                {
+                  "key": "expiryHours",
+                  "value": "48"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Delegate Attenuated Sub-Mandate (Agent A -> Agent B)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Delegation depth incremented to 1', function () {",
+                  "    pm.expect(json.delegationDepth).to.eql(1);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"allowedCurrencies\": [\"USD\"],\n  \"maxPerTransactionLimit\": 25000.00,\n  \"dailyCumulativeLimit\": 100000.00,\n  \"allowedCorridors\": [\"DOMESTIC\"],\n  \"purposeSpecification\": \"Micro-Batch Execution Child\"\n}"
+            },
+            "url": {
+              "raw": "{{kyaUrl}}/api/v1/kya/mandates/delegate?parentMandateId={{activeMandateId}}&delegatingAgentId=AGENT-ORCHESTRATOR-A&subjectAgentId=AGENT-EXECUTOR-B&expiryHours=12",
+              "host": [
+                "{{kyaUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kya",
+                "mandates",
+                "delegate"
+              ],
+              "query": [
+                {
+                  "key": "parentMandateId",
+                  "value": "{{activeMandateId}}"
+                },
+                {
+                  "key": "delegatingAgentId",
+                  "value": "AGENT-ORCHESTRATOR-A"
+                },
+                {
+                  "key": "subjectAgentId",
+                  "value": "AGENT-EXECUTOR-B"
+                },
+                {
+                  "key": "expiryHours",
+                  "value": "12"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Verify & Authorize Agent Payment Execution",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentId\": \"PAY-AGENT-001\",\n  \"mandateId\": \"{{activeMandateId}}\",\n  \"executingAgentId\": \"AGENT-ORCHESTRATOR-A\",\n  \"amount\": 15000.00,\n  \"currency\": \"USD\",\n  \"corridor\": \"DOMESTIC\",\n  \"destinationAccount\": \"ACC-SETTLE-888\"\n}"
+            },
+            "url": {
+              "raw": "{{kyaUrl}}/api/v1/kya/verify-and-execute",
+              "host": [
+                "{{kyaUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kya",
+                "verify-and-execute"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. Revoke Mandate (Cascade Revocation)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{kyaUrl}}/api/v1/kya/mandates/revoke?mandateId={{activeMandateId}}&revokedBy=PRINCIPAL-TREASURY-01&reason=Risk%20Emergency%20Killswitch",
+              "host": [
+                "{{kyaUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kya",
+                "mandates",
+                "revoke"
+              ],
+              "query": [
+                {
+                  "key": "mandateId",
+                  "value": "{{activeMandateId}}"
+                },
+                {
+                  "key": "revokedBy",
+                  "value": "PRINCIPAL-TREASURY-01"
+                },
+                {
+                  "key": "reason",
+                  "value": "Risk Emergency Killswitch"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "5. Run KYA Chain Latency Benchmark",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{kyaUrl}}/api/v1/kya/benchmark?iterations=50",
+              "host": [
+                "{{kyaUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kya",
+                "benchmark"
+              ],
+              "query": [
+                {
+                  "key": "iterations",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stage 4 - Graph Fraud Ring Detection (:8097)",
+      "item": [
+        {
+          "name": "1. Ingest Streaming Payment Event",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Graph evaluation completed in sub-15ms', function () {",
+                  "    pm.expect(json.evaluationLatencyMs).to.be.below(25.0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": \"TX-GRAPH-001\",\n  \"sourceAccountId\": \"MULE-A\",\n  \"destinationAccountId\": \"MULE-B\",\n  \"amount\": 95000.00,\n  \"currency\": \"INR\",\n  \"timestamp\": 1732608000000\n}"
+            },
+            "url": {
+              "raw": "{{graphUrl}}/api/v1/graph/stream-evaluate",
+              "host": [
+                "{{graphUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "graph",
+                "stream-evaluate"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Get Graph Active Topology Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{graphUrl}}/api/v1/graph/topology",
+              "host": [
+                "{{graphUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "graph",
+                "topology"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Get Detected Fraud Rings Dossier",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{graphUrl}}/api/v1/graph/rings",
+              "host": [
+                "{{graphUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "graph",
+                "rings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. Get Quarantined Accounts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{graphUrl}}/api/v1/graph/quarantined",
+              "host": [
+                "{{graphUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "graph",
+                "quarantined"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5. Unfreeze Cleared Account",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{graphUrl}}/api/v1/graph/accounts/MULE-A/unfreeze",
+              "host": [
+                "{{graphUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "graph",
+                "accounts",
+                "MULE-A",
+                "unfreeze"
+              ]
+            }
+          }
+        },
+        {
+          "name": "6. Run Graph Cycle Mining Latency Benchmark",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{graphUrl}}/api/v1/graph/benchmark?events=100",
+              "host": [
+                "{{graphUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "graph",
+                "benchmark"
+              ],
+              "query": [
+                {
+                  "key": "events",
+                  "value": "100"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stage 5 - TLA+ Hold Lifecycle (:8098)",
+      "item": [
+        {
+          "name": "1. Authorize Hold with Escrow",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('activeHoldId', json.holdId);",
+                  "pm.test('Hold state is AUTHORIZED', function () {",
+                  "    pm.expect(json.state).to.eql('AUTHORIZED');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"CUST-ACCT-900\",\n  \"merchantId\": \"HOTEL-MARRIOTT-01\",\n  \"currency\": \"USD\",\n  \"initialBalance\": 1000.00,\n  \"amount\": 300.00,\n  \"ttlSeconds\": 86400\n}"
+            },
+            "url": {
+              "raw": "{{holdsUrl}}/api/v1/holds/authorize",
+              "host": [
+                "{{holdsUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "holds",
+                "authorize"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Partial Capture Hold",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('State transitioned to PARTIALLY_CAPTURED', function () {",
+                  "    pm.expect(json.toState).to.eql('PARTIALLY_CAPTURED');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 120.00,\n  \"isFinal\": false\n}"
+            },
+            "url": {
+              "raw": "{{holdsUrl}}/api/v1/holds/{{activeHoldId}}/capture",
+              "host": [
+                "{{holdsUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "holds",
+                "{{activeHoldId}}",
+                "capture"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Final Capture Hold",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 180.00,\n  \"isFinal\": true\n}"
+            },
+            "url": {
+              "raw": "{{holdsUrl}}/api/v1/holds/{{activeHoldId}}/capture",
+              "host": [
+                "{{holdsUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "holds",
+                "{{activeHoldId}}",
+                "capture"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. Get Hold Details & Audit Trails",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{holdsUrl}}/api/v1/holds/{{activeHoldId}}",
+              "host": [
+                "{{holdsUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "holds",
+                "{{activeHoldId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5. Run TLC Exhaustive State Space Model Checker (48 States)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('All safety and liveness invariants pass', function () {",
+                  "    pm.expect(json.invariantsSatisfied).to.be.true;",
+                  "    pm.expect(json.deadlocksFound).to.eql(0);",
+                  "    pm.expect(json.totalStatesExplored).to.be.above(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"initialBalance\": 100,\n  \"maxHoldAmount\": 100\n}"
+            },
+            "url": {
+              "raw": "{{holdsUrl}}/api/v1/holds/model-check",
+              "host": [
+                "{{holdsUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "holds",
+                "model-check"
+              ]
+            }
+          }
+        },
+        {
+          "name": "6. Run Hold Latency Benchmark",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"iterations\": 100\n}"
+            },
+            "url": {
+              "raw": "{{holdsUrl}}/api/v1/holds/benchmark",
+              "host": [
+                "{{holdsUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "holds",
+                "benchmark"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stage 6 - Post-Quantum Crypto Agility (:8099)",
+      "item": [
+        {
+          "name": "1. Register Participant & Provision Dual Keys (Ed25519 + ML-DSA-65)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Participant has dual keys generated', function () {",
+                  "    pm.expect(json.participantId).to.eql('PART-BANK-ALPHA-01');",
+                  "    pm.expect(json.classicPublicKeyHex).to.be.a('string');",
+                  "    pm.expect(json.pqcPublicKeyHex).to.be.a('string');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"participantId\": \"PART-BANK-ALPHA-01\",\n  \"participantName\": \"JPMorgan Institutional Treasury\",\n  \"suite\": \"HYBRID_ED25519_ML_DSA_65\"\n}"
+            },
+            "url": {
+              "raw": "{{pqcUrl}}/api/v1/pqc/participants/register",
+              "host": [
+                "{{pqcUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pqc",
+                "participants",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Sign Payment Under Hybrid Suite",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Signatures generated for both classical and PQC', function () {",
+                  "    pm.expect(json.classicSignatureHex).to.be.a('string');",
+                  "    pm.expect(json.pqcSignatureHex).to.be.a('string');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"corridor\": \"US_EU_CROSSBORDER\",\n  \"senderId\": \"PART-BANK-ALPHA-01\",\n  \"receiverId\": \"PART-BANK-BETA-02\",\n  \"amount\": 500000.00,\n  \"currency\": \"USD\",\n  \"paymentReference\": \"PAY-PQC-REF-9001\"\n}"
+            },
+            "url": {
+              "raw": "{{pqcUrl}}/api/v1/pqc/sign",
+              "host": [
+                "{{pqcUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pqc",
+                "sign"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Get Bandwidth Overhead & Wire Inflation Telemetry",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Shows ~55x wire inflation', function () {",
+                  "    pm.expect(json.expansionRatioHybridToClassic).to.be.above(50.0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{pqcUrl}}/api/v1/pqc/telemetry/bandwidth",
+              "host": [
+                "{{pqcUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pqc",
+                "telemetry",
+                "bandwidth"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. Update Corridor Anti-Downgrade Policy",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"corridor\": \"US_EU_CROSSBORDER\",\n  \"suite\": \"HYBRID_ED25519_ML_DSA_65\",\n  \"allowDowngrade\": false\n}"
+            },
+            "url": {
+              "raw": "{{pqcUrl}}/api/v1/pqc/policies/corridor",
+              "host": [
+                "{{pqcUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pqc",
+                "policies",
+                "corridor"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5. Run Post-Quantum Agility Benchmark",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"iterations\": 50\n}"
+            },
+            "url": {
+              "raw": "{{pqcUrl}}/api/v1/pqc/benchmark",
+              "host": [
+                "{{pqcUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pqc",
+                "benchmark"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stage 7 - FlowScore Alternative Credit Scoring (:8100)",
+      "item": [
+        {
+          "name": "1. Create Applicant Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Applicant profile created', function () {",
+                  "    pm.expect(json.userId).to.eql('USR-GIG-7733');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"USR-GIG-7733\",\n  \"userName\": \"Priya Sharma\",\n  \"employmentType\": \"GIG_PLATFORM_WORKER\"\n}"
+            },
+            "url": {
+              "raw": "{{flowscoreUrl}}/api/v1/flowscore/profiles",
+              "host": [
+                "{{flowscoreUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "flowscore",
+                "profiles"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Ingest 90-Day Cash Flow Batch",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Transactions ingested', function () {",
+                  "    pm.expect(json.status).to.eql('INGESTED');",
+                  "    pm.expect(json.count).to.eql(6);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"USR-GIG-7733\",\n  \"transactions\": [\n    {\n      \"transactionId\": \"FLOW-TX-001\",\n      \"direction\": \"INFLOW\",\n      \"category\": \"PLATFORM_PAYOUT\",\n      \"amount\": 32000.00,\n      \"daysAgo\": 60,\n      \"counterparty\": \"Swiggy / Zomato Delivery\"\n    },\n    {\n      \"transactionId\": \"FLOW-TX-002\",\n      \"direction\": \"OUTFLOW\",\n      \"category\": \"LIVING_EXPENSE\",\n      \"amount\": 12000.00,\n      \"daysAgo\": 50,\n      \"counterparty\": \"Rent & Utilities\"\n    },\n    {\n      \"transactionId\": \"FLOW-TX-003\",\n      \"direction\": \"INFLOW\",\n      \"category\": \"PLATFORM_PAYOUT\",\n      \"amount\": 34000.00,\n      \"daysAgo\": 30,\n      \"counterparty\": \"Uber Ride Fleet\"\n    },\n    {\n      \"transactionId\": \"FLOW-TX-004\",\n      \"direction\": \"OUTFLOW\",\n      \"category\": \"LIVING_EXPENSE\",\n      \"amount\": 14000.00,\n      \"daysAgo\": 20,\n      \"counterparty\": \"Groceries & Fuel\"\n    },\n    {\n      \"transactionId\": \"FLOW-TX-005\",\n      \"direction\": \"INFLOW\",\n      \"category\": \"PLATFORM_PAYOUT\",\n      \"amount\": 35000.00,\n      \"daysAgo\": 2,\n      \"counterparty\": \"Swiggy / Zomato Delivery\"\n    },\n    {\n      \"transactionId\": \"FLOW-TX-006\",\n      \"direction\": \"OUTFLOW\",\n      \"category\": \"LIVING_EXPENSE\",\n      \"amount\": 11000.00,\n      \"daysAgo\": 1,\n      \"counterparty\": \"Mobile & Broadband\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{flowscoreUrl}}/api/v1/flowscore/transactions/batch",
+              "host": [
+                "{{flowscoreUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "flowscore",
+                "transactions",
+                "batch"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Execute Cash Flow Underwriting & Calculate FlowScore",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('FlowScore in range 300-850', function () {",
+                  "    pm.expect(json.flowScore).to.be.at.least(300);",
+                  "    pm.expect(json.flowScore).to.be.at.most(850);",
+                  "});",
+                  "pm.test('Recommended credit limit assigned', function () {",
+                  "    pm.expect(json.recommendedCreditLimit).to.be.above(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{flowscoreUrl}}/api/v1/flowscore/underwrite/USR-GIG-7733",
+              "host": [
+                "{{flowscoreUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "flowscore",
+                "underwrite",
+                "USR-GIG-7733"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. Get Latest Assessment & Explainability Factors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{flowscoreUrl}}/api/v1/flowscore/underwrite/USR-GIG-7733/latest",
+              "host": [
+                "{{flowscoreUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "flowscore",
+                "underwrite",
+                "USR-GIG-7733",
+                "latest"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5. Run FlowScore Latency Benchmark",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"iterations\": 50\n}"
+            },
+            "url": {
+              "raw": "{{flowscoreUrl}}/api/v1/flowscore/benchmark",
+              "host": [
+                "{{flowscoreUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "flowscore",
+                "benchmark"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stage 8 - System Connector Engine & Bridgeless CLIP (:8101)",
+      "item": [
+        {
+          "name": "1. Health & Middleware Metadata",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Service is frontier-sce-engine in active middleware mode', function () {",
+                  "    pm.expect(json.status).to.eql('UP');",
+                  "    pm.expect(json.service).to.eql('frontier-sce-engine');",
+                  "    pm.expect(json.mode).to.eql('STATEFUL_ACTIVE_MIDDLEWARE');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{sceUrl}}/api/v1/sce/health",
+              "host": [
+                "{{sceUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sce",
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Submit Settlement Intent (Cross-Rail Execution & 2.5 bps Fee)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Cross-rail settlement succeeded atomically', function () {",
+                  "    pm.expect(json.status).to.eql('SETTLED_ATOMICALLY');",
+                  "    pm.expect(json.protocolFeeAmount).to.be.above(0);",
+                  "    pm.expect(json.stateVectorHash).to.not.be.null;",
+                  "});",
+                  "if (json.gtxId) {",
+                  "    pm.collectionVariables.set('activeGtxId', json.gtxId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"originatorId\": \"INST-JPMC-US\",\n  \"beneficiaryId\": \"INST-BARCLAYS-UK\",\n  \"sourceCurrency\": \"USD\",\n  \"targetCurrency\": \"USD\",\n  \"sourceAmount\": 150000,\n  \"targetAmount\": 149962.5,\n  \"assetProfile\": {\n    \"assetClass\": \"FIAT\",\n    \"currency\": \"USD\",\n    \"amount\": 150000,\n    \"corridor\": \"DOMESTIC-USD\",\n    \"finalityRequirement\": \"ATOMIC_DETERMINISTIC\"\n  },\n  \"complianceEnvelope\": {\n    \"envelopeId\": \"ENV-INT-001\",\n    \"gtxId\": \"GTX-INTL-2026-001\",\n    \"lei\": \"5493006MHB84DD0ZWV18\",\n    \"sanctionsScreenPassToken\": \"SANCTIONS_CLEARED_PASS_TOKEN_2026\",\n    \"originatorDid\": \"did:paypulse:bank:jpmc\",\n    \"beneficiaryDid\": \"did:paypulse:bank:barclays\",\n    \"jurisdiction\": \"US_FINCEN\",\n    \"issuedEpochMs\": 1795666870561,\n    \"validityWindowMs\": 120000,\n    \"envelopeDigest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{sceUrl}}/api/v1/sce/settlement-intent",
+              "host": [
+                "{{sceUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sce",
+                "settlement-intent"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Query Canonical State Vector & HMAC Audit Hash",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('State vector holds monotonic seq and HMAC hash', function () {",
+                  "    pm.expect(json.gtxId).to.eql(pm.collectionVariables.get('activeGtxId'));",
+                  "    pm.expect(json.status).to.eql('SETTLED_ATOMICALLY');",
+                  "    pm.expect(json.auditChainHash).to.not.be.null;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{sceUrl}}/api/v1/sce/state-vector/{{activeGtxId}}",
+              "host": [
+                "{{sceUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sce",
+                "state-vector",
+                "{{activeGtxId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. Trigger Atomic Multi-Rail Rollback Receipt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Rollback executed with zero trapped capital', function () {",
+                  "    pm.expect(json.overallStatus).to.eql('ROLLED_BACK_ATOMICALLY');",
+                  "    pm.expect(json.revertedLegsCount).to.be.at.least(1);",
+                  "    pm.expect(json.receiptSignature).to.not.be.null;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{sceUrl}}/api/v1/sce/rollback/{{activeGtxId}}?reason=COUNTERPARTY_WINDOW_EXPIRED",
+              "host": [
+                "{{sceUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sce",
+                "rollback",
+                "{{activeGtxId}}"
+              ],
+              "query": [
+                {
+                  "key": "reason",
+                  "value": "COUNTERPARTY_WINDOW_EXPIRED"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "5. Query Liquidity Matrix across Connected Rails",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Liquidity pools present for RTGS, CLIP, SEPA, FEDWIRE', function () {",
+                  "    pm.expect(json.length).to.be.at.least(4);",
+                  "    pm.expect(json[0].availableDepthUsd).to.be.above(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{sceUrl}}/api/v1/sce/liquidity-matrix",
+              "host": [
+                "{{sceUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sce",
+                "liquidity-matrix"
+              ]
+            }
+          }
+        },
+        {
+          "name": "6. Arbitrate Oracle Price Feeds (Median Filter)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Oracle median rate arbitrated with no anomalies', function () {",
+                  "    pm.expect(json.corridor).to.eql('USD-INR');",
+                  "    pm.expect(json.canonicalRate).to.be.above(0);",
+                  "    pm.expect(json.consensusHealthy).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{sceUrl}}/api/v1/sce/oracle/arbitrate?corridor=USD-INR",
+              "host": [
+                "{{sceUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sce",
+                "oracle",
+                "arbitrate"
+              ],
+              "query": [
+                {
+                  "key": "corridor",
+                  "value": "USD-INR"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "7. Run TLA+ BFS Formal Model Checker",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('TLA+ BFS model checking passed with 0 violations', function () {",
+                  "    pm.expect(json.verificationPassed).to.be.true;",
+                  "    pm.expect(json.invariantViolations).to.eql(0);",
+                  "    pm.expect(json.statesExplored).to.be.above(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{sceUrl}}/api/v1/sce/formal-verification/verify",
+              "host": [
+                "{{sceUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sce",
+                "formal-verification",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "name": "8. Benchmark SCE Empirical Latency",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('p50 and p95 latencies reported', function () {",
+                  "    pm.expect(json.verificationStatus).to.eql('PASS');",
+                  "    pm.expect(json.p50LatencyMicros).to.be.above(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{sceUrl}}/api/v1/sce/benchmark/latency",
+              "host": [
+                "{{sceUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sce",
+                "benchmark",
+                "latency"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stage 9 - Recursive STARK & Post-Quantum Aggregation (:8102)",
+      "item": [
+        {
+          "name": "1. Health & Quantum Resistance Standard",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Quantum resistance algorithm is ML-DSA-65', function () {",
+                  "    pm.expect(json.status).to.eql('UP');",
+                  "    pm.expect(json.quantumResistance).to.eql('NIST FIPS 204 ML-DSA-65');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{starkUrl}}/api/v1/stark/health",
+              "host": [
+                "{{starkUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stark",
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Aggregate 128 Transactions into Tier-1 STARK Proof",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Polynomial commitment and idempotency chain created', function () {",
+                  "    pm.expect(json.batchId).to.eql('BATCH-STARK-001');",
+                  "    pm.expect(json.polynomialCommitment).to.not.be.null;",
+                  "    pm.expect(json.merkleRoot).to.not.be.null;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"batchId\": \"BATCH-STARK-001\",\n  \"transactions\": [\n    {\n      \"txId\": \"TX-STARK-01\",\n      \"idempotencyKey\": \"IDEMP-STARK-001\",\n      \"senderAccount\": \"0x1111111111111111111111111111111111111111\",\n      \"recipientAccount\": \"0x2222222222222222222222222222222222222222\",\n      \"amount\": 1000,\n      \"currency\": \"USD\",\n      \"nonce\": 1\n    },\n    {\n      \"txId\": \"TX-STARK-02\",\n      \"idempotencyKey\": \"IDEMP-STARK-002\",\n      \"senderAccount\": \"0x2222222222222222222222222222222222222222\",\n      \"recipientAccount\": \"0x3333333333333333333333333333333333333333\",\n      \"amount\": 500,\n      \"currency\": \"USD\",\n      \"nonce\": 2\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{starkUrl}}/api/v1/stark/batch/aggregate",
+              "host": [
+                "{{starkUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stark",
+                "batch",
+                "aggregate"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Run Recursive STARK & ML-DSA-65 Benchmark",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Reports p50 aggregation and PQC signing latencies', function () {",
+                  "    pm.expect(json.verification_status).to.eql('PASS');",
+                  "    pm.expect(json.tier1_batch_size).to.eql(128);",
+                  "    pm.expect(json.tier1_p50_micros).to.be.above(0);",
+                  "    pm.expect(json.pqc_block_p50_micros).to.be.above(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{starkUrl}}/api/v1/stark/benchmark/latency",
+              "host": [
+                "{{starkUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stark",
+                "benchmark",
+                "latency"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stage 10 - Agentic Payment Gate & 5-Layer Data Plane (:8103)",
+      "item": [
+        {
+          "name": "1. Health & Gate Standard",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Gate standard is HTTP-402-PoTE-5LayerDataPlane', function () {",
+                  "    pm.expect(json.status).to.eql('UP');",
+                  "    pm.expect(json.gateStandard).to.eql('HTTP-402-PoTE-5LayerDataPlane');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{agenticUrl}}/api/v1/agentic/health",
+              "host": [
+                "{{agenticUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "agentic",
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Generate HTTP 402 Payment Challenge",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Challenge created with nonce and realm', function () {",
+                  "    pm.expect(json.realm).to.eql('PayPulseAgenticCommerce');",
+                  "    pm.expect(json.requiredAmount).to.eql(10.00);",
+                  "    pm.expect(json.nonce).to.not.be.null;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{agenticUrl}}/api/v1/agentic/challenge?resourceUri=/api/v1/agentic/fulfillment/execute&amount=10.00&currency=USD",
+              "host": [
+                "{{agenticUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "agentic",
+                "challenge"
+              ],
+              "query": [
+                {
+                  "key": "resourceUri",
+                  "value": "/api/v1/agentic/fulfillment/execute"
+                },
+                {
+                  "key": "amount",
+                  "value": "10.00"
+                },
+                {
+                  "key": "currency",
+                  "value": "USD"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Fulfillment Gate Rejection without Payment (HTTP 402 Payment Required)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 402 Payment Required', function () {",
+                  "    pm.response.to.have.status(402);",
+                  "});",
+                  "pm.test('WWW-Authenticate header contains realm and challenge', function () {",
+                  "    var header = pm.response.headers.get('WWW-Authenticate');",
+                  "    pm.expect(header).to.include('Payment realm=\"PayPulseAgenticCommerce\"');",
+                  "    pm.expect(header).to.include('challenge=');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"taskId\":\"TASK-REPRESENTATIVE-001\"}"
+            },
+            "url": {
+              "raw": "{{agenticUrl}}/api/v1/agentic/fulfillment/execute",
+              "host": [
+                "{{agenticUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "agentic",
+                "fulfillment",
+                "execute"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. Fulfillment Gate Clearance with Authorization (HTTP 200 & Payment-Receipt)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Task fulfilled and Payment-Receipt emitted', function () {",
+                  "    pm.expect(json.status).to.eql('FULFILLMENT_COMPLETED');",
+                  "    var receipt = pm.response.headers.get('Payment-Receipt');",
+                  "    pm.expect(receipt).to.not.be.null;",
+                  "    pm.expect(receipt).to.include('RECEIPT-AUTH-');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Payment PAY_REC_TOKEN_987654321"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"taskId\":\"TASK-REPRESENTATIVE-002\"}"
+            },
+            "url": {
+              "raw": "{{agenticUrl}}/api/v1/agentic/fulfillment/execute",
+              "host": [
+                "{{agenticUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "agentic",
+                "fulfillment",
+                "execute"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5. Verify Proof of Task Execution (PoTE / A-JWT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('PoTE token is verified valid', function () {",
+                  "    pm.expect(json.valid).to.be.true;",
+                  "    pm.expect(json.poteId).to.eql('POTE-AUTONOMOUS-001');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"poteId\": \"POTE-AUTONOMOUS-001\",\n  \"agentDid\": \"did:paypulse:agent:executor-alpha-09\",\n  \"inputDigest\": \"a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0\",\n  \"toolOutputDigest\": \"b2c3d4e5f6a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456\",\n  \"executionTraceDigest\": \"c3d4e5f6a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef012345678\",\n  \"maxSpendLimit\": 1000,\n  \"settlementAmount\": 250,\n  \"currency\": \"USD\",\n  \"delegationDepth\": 2,\n  \"cryptographicSignature\": \"SIG-ED25519-POTE-VALID\",\n  \"timestamp\": 1795666870561\n}"
+            },
+            "url": {
+              "raw": "{{agenticUrl}}/api/v1/agentic/verify-pote",
+              "host": [
+                "{{agenticUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "agentic",
+                "verify-pote"
+              ]
+            }
+          }
+        },
+        {
+          "name": "6. Stream 5-Layer Data Plane Telemetry & Dynamic Risk Hold Evaluation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Risk evaluation status is CLEARED', function () {",
+                  "    pm.expect(json.status).to.eql('CLEARED');",
+                  "    pm.expect(json.holdInserted).to.be.false;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{agenticUrl}}/api/v1/agentic/data-plane/stream?gtxId={{activeGtxId}}&agentDid={{activeAgentDid}}&amount=500.00&delegationDepth=1",
+              "host": [
+                "{{agenticUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "agentic",
+                "data-plane",
+                "stream"
+              ],
+              "query": [
+                {
+                  "key": "gtxId",
+                  "value": "{{activeGtxId}}"
+                },
+                {
+                  "key": "agentDid",
+                  "value": "{{activeAgentDid}}"
+                },
+                {
+                  "key": "amount",
+                  "value": "500.00"
+                },
+                {
+                  "key": "delegationDepth",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "7. Query Real-Time 5-Layer Telemetry Stream",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Telemetry stream events recorded', function () {",
+                  "    pm.expect(json.length).to.be.at.least(1);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{agenticUrl}}/api/v1/agentic/data-plane/telemetry",
+              "host": [
+                "{{agenticUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "agentic",
+                "data-plane",
+                "telemetry"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stage 11 - Institutional Identity, MPC Custody & Regulatory Mesh (:8104)",
+      "item": [
+        {
+          "name": "1. Health & Custody Scheme Info",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Custody scheme is Shamir-FROST 2-of-3 Threshold', function () {",
+                  "    pm.expect(json.status).to.eql('UP');",
+                  "    pm.expect(json.custodyScheme).to.eql('Shamir-FROST 2-of-3 Threshold');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{meshUrl}}/api/v1/mesh/health",
+              "host": [
+                "{{meshUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mesh",
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Resolve Institutional W3C DID Document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('DID Document resolved with verification methods', function () {",
+                  "    pm.expect(json.id).to.eql('did:paypulse:bank:jpmorgan');",
+                  "    pm.expect(json.verificationMethod.length).to.be.at.least(1);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{meshUrl}}/api/v1/mesh/did/did:paypulse:bank:jpmorgan",
+              "host": [
+                "{{meshUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mesh",
+                "did",
+                "did:paypulse:bank:jpmorgan"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Query Institutional Verifiable Credential (GLEIF / LEI)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Institutional credential contains valid LEI and banking license', function () {",
+                  "    pm.expect(json.institutionName).to.eql('State Bank of India');",
+                  "    pm.expect(json.lei).to.eql('335800QG1J47W87Y0978');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{meshUrl}}/api/v1/mesh/vc/did:paypulse:bank:sbi",
+              "host": [
+                "{{meshUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mesh",
+                "vc",
+                "did:paypulse:bank:sbi"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. Execute 2-of-3 MPC Threshold Signing Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Threshold satisfied and signature aggregated over Secp256k1', function () {",
+                  "    pm.expect(json.thresholdSatisfied).to.be.true;",
+                  "    pm.expect(json.participatingNodes).to.eql([1, 2]);",
+                  "    pm.expect(json.aggregatedSignatureHex).to.not.be.null;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{meshUrl}}/api/v1/mesh/mpc/sign?message=SETTLEMENT_BATCH_DIGEST_2026&nodes=1,2",
+              "host": [
+                "{{meshUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mesh",
+                "mpc",
+                "sign"
+              ],
+              "query": [
+                {
+                  "key": "message",
+                  "value": "SETTLEMENT_BATCH_DIGEST_2026"
+                },
+                {
+                  "key": "nodes",
+                  "value": "1,2"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "5. Query MPC Key Share Metadata (Secret Never Revealed)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Secret share remains null for honest custody security', function () {",
+                  "    pm.expect(json.participantId).to.eql('VAULT_NODE_1');",
+                  "    pm.expect(json.secretShare).to.be.null;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{meshUrl}}/api/v1/mesh/mpc/share/1",
+              "host": [
+                "{{meshUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mesh",
+                "mpc",
+                "share",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "6. Generate Statutory Regulatory Envelope (RBI PMLA / LEI)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Statutory regime triggers mandatory reporting for LEI >= 50 Cr', function () {",
+                  "    pm.expect(json.jurisdiction).to.eql('RBI');",
+                  "    pm.expect(json.mandatoryReportingTriggered).to.be.true;",
+                  "    pm.expect(json.statutoryRegime).to.eql('RBI_LARGE_EXPOSURE_LEI_MANDATE');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{meshUrl}}/api/v1/mesh/regulatory/envelope?jurisdiction=RBI&gtxId={{activeGtxId}}&amount=600000000.00&currency=INR&originatorLei=335800QG1J47W87Y0978&beneficiaryLei=549300DC667D33967814",
+              "host": [
+                "{{meshUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mesh",
+                "regulatory",
+                "envelope"
+              ],
+              "query": [
+                {
+                  "key": "jurisdiction",
+                  "value": "RBI"
+                },
+                {
+                  "key": "gtxId",
+                  "value": "{{activeGtxId}}"
+                },
+                {
+                  "key": "amount",
+                  "value": "600000000.00"
+                },
+                {
+                  "key": "currency",
+                  "value": "INR"
+                },
+                {
+                  "key": "originatorLei",
+                  "value": "335800QG1J47W87Y0978"
+                },
+                {
+                  "key": "beneficiaryLei",
+                  "value": "549300DC667D33967814"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+# ==============================================================================
+# PayPulse Phase 4: KEDA & Outbox Processor Helm Values (Minikube / kind Lab)
+# ==============================================================================
+
+keda:
+  operator:
+    name: keda-operator
+    replicaCount: 1
+  metricsServer:
+    useHostNetwork: false
+  watchNamespace: ""
+  prometheus:
+    metricServer:
+      enabled: true
+      port: 9022
+
+paypulseOutboxProcessor:
+  image:
+    repository: paypulse/outbox-consumer
+    tag: v2.4.0
+    pullPolicy: IfNotPresent
+  
+  autoscaling:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 10
+    pollingInterval: 5
+    cooldownPeriod: 30
+    lagThreshold: 10
+    topic: "outbox.events"
+    consumerGroup: "paypulse-outbox-group"
+  
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+kafka:
+  bootstrapServers: "paypulse-kafka.paypulse-system.svc.cluster.local:9092"
+  topics:
+    - name: "outbox.events"
+      partitions: 12
+      replicationFactor: 1

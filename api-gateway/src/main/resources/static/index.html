@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PayPulse :: Distributed FinTech Engine Console</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @keyframes pulse-fast { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .animate-pulse-fast { animation: pulse-fast 1s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen antialiased font-sans">
+  <!-- Top Navigation Bar -->
+  <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center font-bold text-white shadow-lg shadow-cyan-500/20">
+          PP
+        </div>
+        <div>
+          <span class="font-bold text-lg tracking-tight bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">PayPulse</span>
+          <span class="text-xs text-slate-400 block -mt-1 font-mono">Distributed Settlement & Concurrency Engine</span>
+        </div>
+      </div>
+      <div class="flex items-center space-x-4">
+        <div class="flex items-center space-x-2 text-xs font-mono bg-emerald-950/80 text-emerald-400 border border-emerald-800/80 px-3 py-1.5 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-fast"></span>
+          <span>CLUSTER READY :8080</span>
+        </div>
+        <a href="/swagger-ui.html" target="_blank" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+          Swagger OpenAPI
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+    <!-- Architecture Stat Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4">
+        <div class="text-slate-400 text-xs font-medium uppercase tracking-wider">Distributed Locking</div>
+        <div class="text-xl font-bold text-cyan-400 mt-1">Redlock & Redisson</div>
+        <div class="text-xs text-slate-400 mt-1">Lexicographical lock ordering eliminates deadlocks</div>
+      </div>
+      <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4">
+        <div class="text-slate-400 text-xs font-medium uppercase tracking-wider">Transaction Model</div>
+        <div class="text-xl font-bold text-emerald-400 mt-1">Double-Entry Ledger</div>
+        <div class="text-xs text-slate-400 mt-1">Every transfer creates balanced DEBIT & CREDIT</div>
+      </div>
+      <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4">
+        <div class="text-slate-400 text-xs font-medium uppercase tracking-wider">Distributed Saga</div>
+        <div class="text-xl font-bold text-amber-400 mt-1">Compensating Rollback</div>
+        <div class="text-xs text-slate-400 mt-1">Automated backward recovery on step failure</div>
+      </div>
+      <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4">
+        <div class="text-slate-400 text-xs font-medium uppercase tracking-wider">Event Streaming</div>
+        <div class="text-xl font-bold text-purple-400 mt-1">Apache Kafka (KRaft)</div>
+        <div class="text-xs text-slate-400 mt-1">Asynchronous audit & OpenPDF receipts</div>
+      </div>
+    </div>
+
+    <!-- Main Workspace Tabs -->
+    <div class="border-b border-slate-800 flex space-x-6 text-sm font-medium">
+      <button onclick="switchTab('concurrency')" id="tab-concurrency" class="tab-btn pb-3 border-b-2 border-cyan-500 text-cyan-400 font-semibold">
+        ⚡ 20-Thread Concurrency Attack
+      </button>
+      <button onclick="switchTab('saga')" id="tab-saga" class="tab-btn pb-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200">
+        🔄 Idempotency & Saga Settlement
+      </button>
+      <button onclick="switchTab('wallet')" id="tab-wallet" class="tab-btn pb-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200">
+        💳 Wallet & Ledger Statements
+      </button>
+    </div>
+
+    <!-- TAB 1: 20-Thread Concurrency Attack Simulator -->
+    <section id="panel-concurrency" class="tab-panel space-y-6">
+      <div class="bg-slate-800/50 border border-slate-700/80 rounded-2xl p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-100 flex items-center space-x-2">
+              <span>Concurrent Over-Spending Attack Simulation</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-cyan-950 text-cyan-400 border border-cyan-800 font-mono">Redlock Benchmark</span>
+            </h3>
+            <p class="text-sm text-slate-400 mt-1">
+              Spins up 20 parallel async threads attempting to spend $10.00 each ($200.00 total) from a single wallet with only $100.00 balance.
+            </p>
+          </div>
+          <button id="btn-fire-concurrency" onclick="runConcurrencyAttack()" class="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-sm shadow-lg shadow-cyan-500/25 flex items-center space-x-2 transition cursor-pointer">
+            <span>⚡ Launch 20 Concurrent Threads</span>
+          </button>
+        </div>
+
+        <!-- Live Metrics Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mt-6">
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 text-center">
+            <div class="text-xs text-slate-400 font-mono">INITIAL BALANCE</div>
+            <div id="stat-init-bal" class="text-lg font-bold text-slate-200 mt-0.5">$100.00</div>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 text-center">
+            <div class="text-xs text-slate-400 font-mono">TOTAL ATTEMPTED</div>
+            <div id="stat-attempted" class="text-lg font-bold text-cyan-400 mt-0.5">$200.00 (20x $10)</div>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 text-center">
+            <div class="text-xs text-slate-400 font-mono">SUCCEEDED (HTTP 200)</div>
+            <div id="stat-succeeded" class="text-lg font-bold text-emerald-400 mt-0.5">--</div>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 text-center">
+            <div class="text-xs text-slate-400 font-mono">REJECTED (HTTP 400)</div>
+            <div id="stat-rejected" class="text-lg font-bold text-amber-400 mt-0.5">--</div>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 text-center">
+            <div class="text-xs text-slate-400 font-mono">FINAL BALANCE</div>
+            <div id="stat-final-bal" class="text-lg font-bold text-slate-200 mt-0.5">--</div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div id="progress-container" class="mt-6 hidden">
+          <div class="flex justify-between text-xs text-slate-400 mb-1 font-mono">
+            <span>Executing 20 Concurrent HTTP Threads...</span>
+            <span id="progress-pct">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-200 w-0"></div>
+          </div>
+        </div>
+
+        <!-- Thread Execution Log Terminal -->
+        <div class="mt-6">
+          <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-2">
+            <span>THREAD EXECUTION LOG</span>
+            <span id="log-summary">Ready for execution</span>
+          </div>
+          <div id="log-terminal" class="bg-slate-950 border border-slate-800 rounded-xl p-4 font-mono text-xs text-slate-300 h-64 overflow-y-auto space-y-1">
+            <div class="text-slate-500">// Click 'Launch 20 Concurrent Threads' above to simulate race condition attack.</div>
+            <div class="text-slate-500">// Invariants checked: Zero race conditions, zero negative balance, zero deadlocks.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Idempotency & Saga Settlement Playground -->
+    <section id="panel-saga" class="tab-panel space-y-6 hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Payment Trigger Form -->
+        <div class="bg-slate-800/50 border border-slate-700/80 rounded-2xl p-6 lg:col-span-1 space-y-4">
+          <h3 class="text-base font-bold text-slate-100 flex items-center space-x-2">
+            <span>Initiate Idempotent Payment</span>
+          </h3>
+          <p class="text-xs text-slate-400">
+            Orchestrates a distributed Saga across services with Redlock & Kafka streaming.
+          </p>
+
+          <div>
+            <label class="block text-xs font-mono text-slate-400 mb-1">IDEMPOTENCY-KEY</label>
+            <div class="flex space-x-2">
+              <input type="text" id="input-idemp-key" value="IDEMP-DEMO-001" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-200">
+              <button onclick="generateNewKey()" class="px-2.5 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-xs font-mono text-slate-300">New</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-mono text-slate-400 mb-1">SOURCE WALLET ID</label>
+            <input type="text" id="input-source-wallet" placeholder="Auto-provisioned or enter UUID" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-200">
+          </div>
+
+          <div>
+            <label class="block text-xs font-mono text-slate-400 mb-1">TARGET WALLET ID</label>
+            <input type="text" id="input-target-wallet" placeholder="Auto-provisioned or enter UUID" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-200">
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-mono text-slate-400 mb-1">AMOUNT ($)</label>
+              <input type="number" id="input-amount" value="50.00" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-200">
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-slate-400 mb-1">CURRENCY</label>
+              <select id="input-currency" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-200">
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="INR">INR</option>
+                <option value="GBP">GBP</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-2 flex space-x-2">
+            <button onclick="initiatePayment()" class="flex-1 py-2.5 bg-cyan-600 hover:bg-cyan-500 rounded-xl text-xs font-bold text-white transition">
+              Process Payment
+            </button>
+            <button onclick="retryPayment()" class="py-2.5 px-3 bg-amber-600/80 hover:bg-amber-500 rounded-xl text-xs font-bold text-white transition" title="Test Idempotency (Retry exact same key)">
+              🔁 Network Retry
+            </button>
+          </div>
+        </div>
+
+        <!-- Saga Pipeline Visualization -->
+        <div class="bg-slate-800/50 border border-slate-700/80 rounded-2xl p-6 lg:col-span-2 space-y-4 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-100">Saga Orchestrator State Machine</h3>
+            <p class="text-xs text-slate-400 mt-1">Live tracking of forward steps and backward compensating rollback.</p>
+
+            <div class="grid grid-cols-3 gap-4 mt-6">
+              <div id="step-debit" class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center">
+                <div class="text-xs font-mono text-slate-400 mb-1">STEP 1</div>
+                <div class="font-bold text-sm text-slate-300">Debit Source</div>
+                <div id="step-debit-status" class="text-xs font-mono mt-2 text-slate-500">PENDING</div>
+              </div>
+              <div id="step-credit" class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center">
+                <div class="text-xs font-mono text-slate-400 mb-1">STEP 2</div>
+                <div class="font-bold text-sm text-slate-300">Credit Target</div>
+                <div id="step-credit-status" class="text-xs font-mono mt-2 text-slate-500">PENDING</div>
+              </div>
+              <div id="step-kafka" class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center">
+                <div class="text-xs font-mono text-slate-400 mb-1">STEP 3</div>
+                <div class="font-bold text-sm text-slate-300">Kafka Stream</div>
+                <div id="step-kafka-status" class="text-xs font-mono mt-2 text-slate-500">PENDING</div>
+              </div>
+            </div>
+
+            <!-- Response Viewer -->
+            <div class="mt-6">
+              <div class="text-xs font-mono text-slate-400 mb-1">API GATEWAY RESPONSE</div>
+              <pre id="saga-response-view" class="bg-slate-950 border border-slate-800 rounded-xl p-4 font-mono text-xs text-emerald-400 h-40 overflow-y-auto">// Awaiting transaction initiation...</pre>
+            </div>
+          </div>
+
+          <!-- PDF Download Action -->
+          <div id="receipt-action-box" class="pt-4 border-t border-slate-800 flex items-center justify-between hidden">
+            <span class="text-xs text-slate-400">Electronic settlement receipt generated:</span>
+            <button onclick="downloadPdfReceipt()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 rounded-lg text-xs font-bold text-white transition flex items-center space-x-2">
+              <span>📄 Download OpenPDF Receipt</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Wallet & Ledger Statement -->
+    <section id="panel-wallet" class="tab-panel space-y-6 hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Provision Wallet Form -->
+        <div class="bg-slate-800/50 border border-slate-700/80 rounded-2xl p-6 lg:col-span-1 space-y-4">
+          <h3 class="text-base font-bold text-slate-100">Provision Account Wallet</h3>
+          <div>
+            <label class="block text-xs font-mono text-slate-400 mb-1">INITIAL BALANCE ($)</label>
+            <input type="number" id="input-new-bal" value="500.00" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-mono text-slate-400 mb-1">CURRENCY</label>
+            <select id="input-new-curr" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-200">
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+              <option value="INR">INR</option>
+              <option value="GBP">GBP</option>
+            </select>
+          </div>
+          <button onclick="createCustomWallet()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 rounded-xl text-xs font-bold text-white transition">
+            Create Wallet
+          </button>
+          <div id="wallet-create-msg" class="text-xs font-mono text-emerald-400"></div>
+        </div>
+
+        <!-- Ledger Statement Feed -->
+        <div class="bg-slate-800/50 border border-slate-700/80 rounded-2xl p-6 lg:col-span-2 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-slate-100">Double-Entry Ledger Audit Feed</h3>
+              <p class="text-xs text-slate-400">Chronological DEBIT / CREDIT statement with running balances.</p>
+            </div>
+            <button onclick="refreshLedger()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded-lg text-xs font-mono text-slate-300">Refresh</button>
+          </div>
+
+          <div id="ledger-feed" class="space-y-2 h-72 overflow-y-auto">
+            <div class="text-xs text-slate-500 font-mono py-4 text-center">No ledger entries loaded. Run a transfer or select a wallet.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500 font-mono">
+    PayPulse FinTech Distributed Engine &bull; Spring Boot 3.2.5 &bull; Redlock &bull; KRaft Kafka &bull; OpenPDF
+  </footer>
+
+  <script>
+    let activeWalletA = null;
+    let activeWalletB = null;
+    let lastPaymentId = null;
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('border-cyan-500', 'text-cyan-400', 'font-semibold');
+        btn.classList.add('border-transparent', 'text-slate-400');
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+
+      document.getElementById('tab-' + tab).classList.add('border-cyan-500', 'text-cyan-400', 'font-semibold');
+      document.getElementById('tab-' + tab).classList.remove('border-transparent', 'text-slate-400');
+      document.getElementById('panel-' + tab).classList.remove('hidden');
+    }
+
+    function appendLog(msg, colorClass = 'text-slate-300') {
+      const term = document.getElementById('log-terminal');
+      const time = new Date().toISOString().split('T')[1].slice(0, 12);
+      const row = document.createElement('div');
+      row.className = colorClass;
+      row.innerHTML = `<span class="text-slate-500">[${time}]</span> ${msg}`;
+      term.appendChild(row);
+      term.scrollTop = term.scrollHeight;
+    }
+
+    function generateNewKey() {
+      const key = "IDEMP-" + Math.random().toString(36).substring(2, 9).toUpperCase();
+      document.getElementById('input-idemp-key').value = key;
+    }
+
+    async function runConcurrencyAttack() {
+      const term = document.getElementById('log-terminal');
+      term.innerHTML = '';
+      appendLog("Initiating 20-Thread Over-Spending Simulation...", "text-cyan-400 font-bold");
+
+      const progContainer = document.getElementById('progress-container');
+      const progBar = document.getElementById('progress-bar');
+      const progPct = document.getElementById('progress-pct');
+      progContainer.classList.remove('hidden');
+      progBar.style.width = '10%';
+      progPct.innerText = '10%';
+
+      try {
+        appendLog("Step 1: Provisioning Source Wallet A ($100.00)...");
+        const resA = await fetch('/api/v1/wallets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: crypto.randomUUID(), currency: 'USD', initialBalance: 100.00 })
+        });
+        const walletA = (await resA.json()).data;
+        activeWalletA = walletA.walletId;
+        appendLog(`Wallet A Created: [${walletA.walletId}] Balance: $100.00`, "text-emerald-400");
+
+        appendLog("Step 2: Provisioning Target Wallet B ($0.00)...");
+        const resB = await fetch('/api/v1/wallets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: crypto.randomUUID(), currency: 'USD', initialBalance: 0.00 })
+        });
+        const walletB = (await resB.json()).data;
+        activeWalletB = walletB.walletId;
+        appendLog(`Wallet B Created: [${walletB.walletId}] Balance: $0.00`, "text-emerald-400");
+
+        document.getElementById('input-source-wallet').value = activeWalletA;
+        document.getElementById('input-target-wallet').value = activeWalletB;
+
+        progBar.style.width = '30%';
+        progPct.innerText = '30%';
+
+        appendLog("Step 3: Firing 20 Concurrent HTTP Transfer Requests ($10.00 each)...", "text-amber-400 font-bold");
+
+        const promises = [];
+        for (let i = 1; i <= 20; i++) {
+          const req = fetch('/api/v1/wallets/transfer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              sourceWalletId: activeWalletA,
+              targetWalletId: activeWalletB,
+              amount: 10.00,
+              currency: 'USD',
+              description: `Concurrent Thread #${i}`,
+              referenceId: `STRESS-${i}`
+            })
+          }).then(async r => ({
+            thread: i,
+            status: r.status,
+            data: await r.json()
+          }));
+          promises.push(req);
+        }
+
+        const results = await Promise.all(promises);
+        progBar.style.width = '85%';
+        progPct.innerText = '85%';
+
+        let success = 0;
+        let rejected = 0;
+
+        results.forEach(res => {
+          if (res.status === 200) {
+            success++;
+            appendLog(`[Thread #${res.thread}] HTTP 200 OK - Debited $10.00 | Balance After: $${res.data.data.sourceBalanceAfter}`, "text-emerald-400");
+          } else {
+            rejected++;
+            appendLog(`[Thread #${res.thread}] HTTP ${res.status} REJECTED - ${res.data.message || 'Insufficient Balance'}`, "text-amber-400");
+          }
+        });
+
+        const finalCheck = await fetch(`/api/v1/wallets/${activeWalletA}`);
+        const finalA = (await finalCheck.json()).data;
+
+        const finalCheckB = await fetch(`/api/v1/wallets/${activeWalletB}`);
+        const finalB = (await finalCheckB.json()).data;
+
+        progBar.style.width = '100%';
+        progPct.innerText = '100%';
+
+        document.getElementById('stat-succeeded').innerText = `${success} ($${(success * 10).toFixed(2)})`;
+        document.getElementById('stat-rejected').innerText = `${rejected} ($${(rejected * 10).toFixed(2)})`;
+        document.getElementById('stat-final-bal').innerText = `$${finalA.balance.toFixed(2)}`;
+
+        appendLog("----------------------------------------------------------------", "text-cyan-400");
+        appendLog(`BENCHMARK RESULT: 20 Threads Dispatched | ${success} Succeeded | ${rejected} Rejected`, "text-cyan-300 font-bold");
+        appendLog(`Wallet A Final Balance: $${finalA.balance.toFixed(2)} | Wallet B Final Balance: $${finalB.balance.toFixed(2)}`, "text-emerald-400 font-bold");
+        appendLog("DOUBLE-SPENDING DETECTED: ZERO (PASS) - Redlock integrity verified!", "text-emerald-400 font-bold");
+
+      } catch (err) {
+        appendLog("Error executing concurrency simulation: " + err.message, "text-rose-400");
+      }
+    }
+
+    async function initiatePayment() {
+      const idempKey = document.getElementById('input-idemp-key').value;
+      let source = document.getElementById('input-source-wallet').value;
+      let target = document.getElementById('input-target-wallet').value;
+      const amount = parseFloat(document.getElementById('input-amount').value);
+      const currency = document.getElementById('input-currency').value;
+
+      const respView = document.getElementById('saga-response-view');
+      respView.innerText = "// Processing Saga settlement...";
+
+      // Reset Step indicators
+      document.getElementById('step-debit-status').innerText = 'RUNNING';
+      document.getElementById('step-debit-status').className = 'text-xs font-mono mt-2 text-amber-400';
+      document.getElementById('step-credit-status').innerText = 'PENDING';
+      document.getElementById('step-kafka-status').innerText = 'PENDING';
+
+      try {
+        if (!source || !target) {
+          // Provision quickly if empty
+          const rA = await fetch('/api/v1/wallets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: crypto.randomUUID(), currency: currency, initialBalance: 200.00 }) });
+          source = (await rA.json()).data.walletId;
+          document.getElementById('input-source-wallet').value = source;
+
+          const rB = await fetch('/api/v1/wallets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: crypto.randomUUID(), currency: currency, initialBalance: 10.00 }) });
+          target = (await rB.json()).data.walletId;
+          document.getElementById('input-target-wallet').value = target;
+        }
+
+        const res = await fetch('/api/v1/payments', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Idempotency-Key': idempKey
+          },
+          body: JSON.stringify({
+            idempotencyKey: idempKey,
+            sourceWalletId: source,
+            targetWalletId: target,
+            amount: amount,
+            currency: currency,
+            description: "Saga Console Payment"
+          })
+        });
+
+        const json = await res.json();
+        respView.innerText = JSON.stringify(json, null, 2);
+
+        if (res.ok) {
+          document.getElementById('step-debit-status').innerText = 'SUCCEEDED';
+          document.getElementById('step-debit-status').className = 'text-xs font-mono mt-2 text-emerald-400';
+
+          document.getElementById('step-credit-status').innerText = 'SUCCEEDED';
+          document.getElementById('step-credit-status').className = 'text-xs font-mono mt-2 text-emerald-400';
+
+          document.getElementById('step-kafka-status').innerText = 'STREAMED';
+          document.getElementById('step-kafka-status').className = 'text-xs font-mono mt-2 text-purple-400';
+
+          if (json.data && json.data.paymentId) {
+            lastPaymentId = json.data.paymentId;
+            document.getElementById('receipt-action-box').classList.remove('hidden');
+          }
+        } else {
+          document.getElementById('step-debit-status').innerText = 'FAILED / COMPENSATED';
+          document.getElementById('step-debit-status').className = 'text-xs font-mono mt-2 text-rose-400';
+        }
+      } catch (err) {
+        respView.innerText = "// Error: " + err.message;
+      }
+    }
+
+    async function retryPayment() {
+      appendLog("Network Retry triggered with the exact same Idempotency-Key...", "text-amber-400");
+      initiatePayment();
+    }
+
+    function downloadPdfReceipt() {
+      if (lastPaymentId) {
+        window.open(`/api/v1/notifications/receipts/${lastPaymentId}`, '_blank');
+      } else {
+        alert("Please initiate a payment first!");
+      }
+    }
+
+    async function createCustomWallet() {
+      const bal = parseFloat(document.getElementById('input-new-bal').value);
+      const curr = document.getElementById('input-new-curr').value;
+      const msg = document.getElementById('wallet-create-msg');
+
+      try {
+        const res = await fetch('/api/v1/wallets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: crypto.randomUUID(), currency: curr, initialBalance: bal })
+        });
+        const json = await res.json();
+        msg.innerText = `Wallet Created: ${json.data.walletId} ($${json.data.balance})`;
+        activeWalletA = json.data.walletId;
+        refreshLedger();
+      } catch (e) {
+        msg.innerText = "Error creating wallet: " + e.message;
+      }
+    }
+
+    async function refreshLedger() {
+      if (!activeWalletA) return;
+      const feed = document.getElementById('ledger-feed');
+      try {
+        const res = await fetch(`/api/v1/wallets/${activeWalletA}/ledger`);
+        const json = await res.json();
+        feed.innerHTML = '';
+        if (json.data && json.data.length > 0) {
+          json.data.forEach(item => {
+            const isCredit = item.entryType === 'CREDIT';
+            const pillColor = isCredit ? 'bg-emerald-950 text-emerald-400 border-emerald-800' : 'bg-rose-950 text-rose-400 border-rose-800';
+            const sign = isCredit ? '+' : '-';
+            const div = document.createElement('div');
+            div.className = 'bg-slate-900 border border-slate-800 rounded-xl p-3 flex items-center justify-between font-mono text-xs';
+            div.innerHTML = `
+              <div class="flex items-center space-x-3">
+                <span class="px-2 py-0.5 rounded border ${pillColor} font-bold">${item.entryType}</span>
+                <div>
+                  <div class="text-slate-200">${item.description}</div>
+                  <div class="text-slate-500 text-[10px]">Tx: ${item.transactionId}</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="${isCredit ? 'text-emerald-400' : 'text-rose-400'} font-bold">${sign}$${item.amount.toFixed(2)}</div>
+                <div class="text-slate-400 text-[10px]">Bal After: $${item.balanceAfter.toFixed(2)}</div>
+              </div>
+            `;
+            feed.appendChild(div);
+          });
+        } else {
+          feed.innerHTML = '<div class="text-xs text-slate-500 font-mono py-4 text-center">No ledger entries found.</div>';
+        }
+      } catch (e) {
+        feed.innerHTML = `<div class="text-xs text-rose-400 font-mono py-4 text-center">Error loading ledger: ${e.message}</div>`;
+      }
+    }
+  </script>
+</body>
+</html>

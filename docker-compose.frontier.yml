@@ -1,0 +1,265 @@
+version: '3.8'
+
+# =============================================================================
+# PayPulse Frontier Lab: 11 Research-Grade Microservices Compose Orchestration
+# Usage: docker-compose -f docker-compose.frontier.yml up --build -d
+# =============================================================================
+
+services:
+  # ===========================================================================
+  # Stage 1: SMT/Z3 Settlement Guard (:8094)
+  # Pre-commit formal invariant verification over QF_LRA logic
+  # ===========================================================================
+  frontier-settlement-guard:
+    build:
+      context: .
+      dockerfile: paypulse-research-layer/frontier-settlement-guard/Dockerfile
+    container_name: paypulse-frontier-guard
+    restart: unless-stopped
+    ports:
+      - "8094:8094"
+    environment:
+      SERVER_PORT: 8094
+      SPRING_PROFILES_ACTIVE: prod
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8094/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - paypulse-frontier-network
+
+  # ===========================================================================
+  # Stage 2: Residual Trust Ledger (:8095)
+  # 4-node PBFT consensus with Ed25519 signatures, vector clocks & slashing
+  # ===========================================================================
+  frontier-residual-trust-ledger:
+    build:
+      context: .
+      dockerfile: paypulse-research-layer/frontier-residual-trust-ledger/Dockerfile
+    container_name: paypulse-frontier-trust
+    restart: unless-stopped
+    ports:
+      - "8095:8095"
+    environment:
+      SERVER_PORT: 8095
+      SPRING_PROFILES_ACTIVE: prod
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8095/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - paypulse-frontier-network
+
+  # ===========================================================================
+  # Stage 3: KYA Mandate Provenance (:8096)
+  # Know-Your-Agent delegation chains, monotonic attenuation & instant CRL
+  # ===========================================================================
+  frontier-kya-mandate:
+    build:
+      context: .
+      dockerfile: paypulse-research-layer/frontier-kya-mandate/Dockerfile
+    container_name: paypulse-frontier-kya
+    restart: unless-stopped
+    ports:
+      - "8096:8096"
+    environment:
+      SERVER_PORT: 8096
+      SPRING_PROFILES_ACTIVE: prod
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8096/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - paypulse-frontier-network
+
+  # ===========================================================================
+  # Stage 4: Streaming Graph Fraud Ring Detection (:8097)
+  # Sliding-window multigraph DFS cycle mining & flow symmetry analysis
+  # ===========================================================================
+  frontier-graph-fraud:
+    build:
+      context: .
+      dockerfile: paypulse-research-layer/frontier-graph-fraud/Dockerfile
+    container_name: paypulse-frontier-graph
+    restart: unless-stopped
+    ports:
+      - "8097:8097"
+    environment:
+      SERVER_PORT: 8097
+      SPRING_PROFILES_ACTIVE: prod
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8097/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - paypulse-frontier-network
+
+  # ===========================================================================
+  # Stage 5: Machine-Checked Hold Lifecycle (TLA+) (:8098)
+  # 48-state BFS model checker & machine-checked transition guards
+  # ===========================================================================
+  frontier-tla-hold:
+    build:
+      context: .
+      dockerfile: paypulse-research-layer/frontier-tla-hold/Dockerfile
+    container_name: paypulse-frontier-tla
+    restart: unless-stopped
+    ports:
+      - "8098:8098"
+    environment:
+      SERVER_PORT: 8098
+      SPRING_PROFILES_ACTIVE: prod
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8098/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - paypulse-frontier-network
+
+  # ===========================================================================
+  # Stage 6: Post-Quantum Crypto Agility (:8099)
+  # NIST FIPS 204 ML-DSA-65 (Dilithium3) + Ed25519 hybrid dual-signatures
+  # ===========================================================================
+  frontier-pqc-agility:
+    build:
+      context: .
+      dockerfile: paypulse-research-layer/frontier-pqc-agility/Dockerfile
+    container_name: paypulse-frontier-pqc
+    restart: unless-stopped
+    ports:
+      - "8099:8099"
+    environment:
+      SERVER_PORT: 8099
+      SPRING_PROFILES_ACTIVE: prod
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8099/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - paypulse-frontier-network
+
+  # ===========================================================================
+  # Stage 7: FlowScore Alternative Credit Underwriting (:8100)
+  # Real-time cash-flow dynamics, runway days & CFPB Adverse Action notices
+  # ===========================================================================
+  frontier-flowscore:
+    build:
+      context: .
+      dockerfile: paypulse-research-layer/frontier-flowscore/Dockerfile
+    container_name: paypulse-frontier-flowscore
+    restart: unless-stopped
+    ports:
+      - "8100:8100"
+    environment:
+      SERVER_PORT: 8100
+      SPRING_PROFILES_ACTIVE: prod
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8100/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - paypulse-frontier-network
+
+  # ===========================================================================
+  # Stage 8: System Connector Engine (SCE) & CLIP (:8101)
+  # Stateful cross-rail active middleware, sovereign locking & oracle arbitration
+  # ===========================================================================
+  frontier-sce-engine:
+    build:
+      context: .
+      dockerfile: paypulse-research-layer/frontier-sce-engine/Dockerfile
+    container_name: paypulse-frontier-sce
+    restart: unless-stopped
+    ports:
+      - "8101:8101"
+    environment:
+      SERVER_PORT: 8101
+      SPRING_PROFILES_ACTIVE: prod
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8101/api/v1/sce/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - paypulse-frontier-network
+
+  # ===========================================================================
+  # Stage 9: Recursive STARK & PQC Aggregation Engine (:8102)
+  # 128:1 batch proof aggregation & NIST FIPS 204 ML-DSA-65 block proof signing
+  # ===========================================================================
+  frontier-recursive-stark:
+    build:
+      context: .
+      dockerfile: paypulse-research-layer/frontier-recursive-stark/Dockerfile
+    container_name: paypulse-frontier-stark
+    restart: unless-stopped
+    ports:
+      - "8102:8102"
+    environment:
+      SERVER_PORT: 8102
+      SPRING_PROFILES_ACTIVE: prod
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8102/api/v1/stark/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - paypulse-frontier-network
+
+  # ===========================================================================
+  # Stage 10: Agentic Payment Gate & 5-Layer Data Plane (:8103)
+  # HTTP 402 Payment Required challenges, PoTE verification & dynamic risk holds
+  # ===========================================================================
+  frontier-agentic-gate:
+    build:
+      context: .
+      dockerfile: paypulse-research-layer/frontier-agentic-gate/Dockerfile
+    container_name: paypulse-frontier-gate
+    restart: unless-stopped
+    ports:
+      - "8103:8103"
+    environment:
+      SERVER_PORT: 8103
+      SPRING_PROFILES_ACTIVE: prod
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8103/api/v1/agentic/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - paypulse-frontier-network
+
+  # ===========================================================================
+  # Stage 11: Institutional Mesh (DID / MPC Custody / Regulatory) (:8104)
+  # W3C DID, Shamir-FROST 2-of-3 MPC threshold custody & RBI/MAS/EU/US envelopes
+  # ===========================================================================
+  frontier-institutional-mesh:
+    build:
+      context: .
+      dockerfile: paypulse-research-layer/frontier-institutional-mesh/Dockerfile
+    container_name: paypulse-frontier-mesh
+    restart: unless-stopped
+    ports:
+      - "8104:8104"
+    environment:
+      SERVER_PORT: 8104
+      SPRING_PROFILES_ACTIVE: prod
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8104/api/v1/mesh/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - paypulse-frontier-network
+
+networks:
+  paypulse-frontier-network:
+    driver: bridge
+    name: paypulse-frontier-network

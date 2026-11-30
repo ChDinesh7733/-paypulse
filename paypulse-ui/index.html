@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236366f1'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PayPulse :: Distributed FinTech Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+      window.addEventListener('error', function(event) {
+        console.error('PayPulse Global Error Captured:', event.error || event.message);
+        var root = document.getElementById('root');
+        if (root && (!root.children || root.children.length === 0)) {
+          var el = document.createElement('div');
+          el.style = 'padding: 24px; color: #f87171; font-family: monospace; background: #020617; min-height: 100vh;';
+          el.innerHTML = '<h2 style="font-weight:bold;font-size:18px;margin-bottom:8px;color:#ef4444;">Application Initialization Notice</h2>' +
+            '<p style="color:#e2e8f0;margin-bottom:12px;">' + (event.message || 'Script Error') + '</p>' +
+            '<pre style="background:#0f172a;padding:12px;border-radius:8px;color:#94a3b8;overflow:auto;">' + (event.error ? event.error.stack : '') + '</pre>';
+          root.appendChild(el);
+        }
+      });
+    </script>
+  </head>
+  <body class="bg-[#020617] text-slate-100 min-h-screen selection:bg-indigo-500/30 selection:text-indigo-200 antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

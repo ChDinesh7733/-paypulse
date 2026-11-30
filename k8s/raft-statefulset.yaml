@@ -1,0 +1,112 @@
+# ==============================================================================
+# PayPulse Phase 4: Raft Consensus Cluster StatefulSet
+# ==============================================================================
+# ARCHITECTURAL DISTINCTION: STATEFULSET vs KEDA-SCALED DEPLOYMENT
+#
+# 1. Raft Consensus Nodes (StatefulSet):
+#    - Maintain persistent, strictly ordered finite state machine logs.
+#    - Fixed network identities (e.g. paypulse-raft-0, paypulse-raft-1, paypulse-raft-2).
+#    - Quorum Requirement: Strict majority (floor(N/2) + 1 = 2 of 3).
+#    - CRITICAL CONSTRAINT: Raft nodes CANNOT be autoscaled dynamically based on
+#      queue lag. Modifying Raft membership requires deliberate consensus protocol
+#      reconfiguration; elastic scaling of Raft nodes risks split-brain partitioned
+#      states and quorum breakdown.
+#
+# 2. Outbox & Event Processors (Stateless Deployment):
+#    - Horizontally scaled by KEDA (1 to 10 pods) based on queue lag threshold (10 msgs).
+#    - Can crash, scale up, or scale down freely with zero state loss.
+# ==============================================================================
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: paypulse-raft-internal
+  namespace: paypulse-system
+  labels:
+    app.kubernetes.io/name: paypulse-raft
+    app.kubernetes.io/component: consensus-engine
+spec:
+  clusterIP: None  # Headless service for deterministic DNS
+  ports:
+    - port: 8001
+      name: raft-rpc
+    - port: 8000
+      name: http-api
+  selector:
+    app: paypulse-raft
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: paypulse-raft
+  namespace: paypulse-system
+  labels:
+    app.kubernetes.io/name: paypulse-raft
+    app.kubernetes.io/part-of: paypulse
+    app.kubernetes.io/component: consensus-engine
+spec:
+  serviceName: "paypulse-raft-internal"
+  replicas: 3
+  podManagementPolicy: Parallel
+  updateStrategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app: paypulse-raft
+  template:
+    metadata:
+      labels:
+        app: paypulse-raft
+        app.kubernetes.io/component: consensus-engine
+    spec:
+      terminationGracePeriodSeconds: 15
+      containers:
+        - name: raft-node
+          image: paypulse/raft-engine:v2.4.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8001
+              name: raft-rpc
+            - containerPort: 8000
+              name: http-api
+          env:
+            - name: RAFT_CLUSTER_SIZE
+              value: "3"
+            - name: RAFT_PEERS
+              value: "paypulse-raft-0.paypulse-raft-internal:8001,paypulse-raft-1.paypulse-raft-internal:8001,paypulse-raft-2.paypulse-raft-internal:8001"
+            - name: RAFT_DATA_DIR
+              value: "/data/raft"
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          volumeMounts:
+            - name: raft-persistent-storage
+              mountPath: /data/raft
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+          readinessProbe:
+            httpGet:
+              path: /api/v1/raft/cluster/status
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+  volumeClaimTemplates:
+    - metadata:
+        name: raft-persistent-storage
+      spec:
+        accessModes: [ "ReadWriteOnce" ]
+        resources:
+          requests:
+            storage: 10Gi

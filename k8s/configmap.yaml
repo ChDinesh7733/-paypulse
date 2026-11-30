@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: paypulse-config
+  namespace: paypulse-production
+data:
+  SPRING_PROFILES_ACTIVE: "prod"
+  KAFKA_BOOTSTRAP_SERVERS: "kafka-cluster-kafka-bootstrap.kafka.svc.cluster.local:9092"
+  REDIS_HOST: "redis-master.redis.svc.cluster.local"
+  REDIS_PORT: "6379"
+  POSTGRES_HOST: "postgres-primary.database.svc.cluster.local"
+  POSTGRES_PORT: "5432"
+  WALLET_DB_NAME: "wallet_db"
+  PAYMENT_DB_NAME: "payment_db"
+  AUDIT_DB_NAME: "audit_db"
+  LOGGING_LEVEL_ROOT: "INFO"
+  LOGGING_LEVEL_PAYPULSE: "DEBUG"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: paypulse-secrets
+  namespace: paypulse-production
+type: Opaque
+stringData:
+  POSTGRES_USERNAME: "paypulse_admin"
+  POSTGRES_PASSWORD: "vault_managed_prod_secret_9941a8"
+  REDIS_PASSWORD: "vault_managed_redis_secret_5514f7"
+  WEBHOOK_HMAC_SECRET: "whsec_paypulse_production_secret_99a8"

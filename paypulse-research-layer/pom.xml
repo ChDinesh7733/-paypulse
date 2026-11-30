@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.paypulse</groupId>
+        <artifactId>paypulse-parent</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>paypulse-research-layer</artifactId>
+    <packaging>pom</packaging>
+
+    <name>PayPulse :: Research Layer</name>
+    <description>Advanced cryptographic, formal methods, and post-quantum research modules</description>
+
+    <modules>
+        <module>trust-accounting-service</module>
+        <module>rollback-governance-service</module>
+        <module>atomic-settlement-service</module>
+        <module>tla-conformance-suite</module>
+        <module>batch-pq-service</module>
+        <module>frontier-settlement-guard</module>
+        <module>frontier-residual-trust-ledger</module>
+        <module>frontier-kya-mandate</module>
+        <module>frontier-graph-fraud</module>
+        <module>frontier-tla-hold</module>
+        <module>frontier-pqc-agility</module>
+        <module>frontier-flowscore</module>
+        <module>frontier-sce-engine</module>
+        <module>frontier-recursive-stark</module>
+        <module>frontier-agentic-gate</module>
+        <module>frontier-institutional-mesh</module>
+    </modules>
+</project>

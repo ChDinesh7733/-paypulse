@@ -1,0 +1,355 @@
+# =============================================================================
+# PayPulse Frontier Lab: Kubernetes Manifests (7 Advanced Research Services)
+# Ports: 8094 (Guard), 8095 (Trust), 8096 (KYA), 8097 (Graph),
+#        8098 (TLA+), 8099 (PQC), 8100 (FlowScore)
+# =============================================================================
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontier-settlement-guard
+  namespace: paypulse-production
+  labels:
+    app: frontier-settlement-guard
+    tier: research
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: frontier-settlement-guard
+  template:
+    metadata:
+      labels:
+        app: frontier-settlement-guard
+    spec:
+      containers:
+        - name: guard
+          image: paypulse/frontier-settlement-guard:latest
+          ports:
+            - containerPort: 8094
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8094
+            initialDelaySeconds: 15
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontier-settlement-guard-svc
+  namespace: paypulse-production
+spec:
+  selector:
+    app: frontier-settlement-guard
+  ports:
+    - port: 8094
+      targetPort: 8094
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontier-residual-trust-ledger
+  namespace: paypulse-production
+  labels:
+    app: frontier-residual-trust-ledger
+    tier: research
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: frontier-residual-trust-ledger
+  template:
+    metadata:
+      labels:
+        app: frontier-residual-trust-ledger
+    spec:
+      containers:
+        - name: trust-ledger
+          image: paypulse/frontier-residual-trust-ledger:latest
+          ports:
+            - containerPort: 8095
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8095
+            initialDelaySeconds: 15
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontier-residual-trust-ledger-svc
+  namespace: paypulse-production
+spec:
+  selector:
+    app: frontier-residual-trust-ledger
+  ports:
+    - port: 8095
+      targetPort: 8095
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontier-kya-mandate
+  namespace: paypulse-production
+  labels:
+    app: frontier-kya-mandate
+    tier: research
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: frontier-kya-mandate
+  template:
+    metadata:
+      labels:
+        app: frontier-kya-mandate
+    spec:
+      containers:
+        - name: kya-mandate
+          image: paypulse/frontier-kya-mandate:latest
+          ports:
+            - containerPort: 8096
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8096
+            initialDelaySeconds: 15
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontier-kya-mandate-svc
+  namespace: paypulse-production
+spec:
+  selector:
+    app: frontier-kya-mandate
+  ports:
+    - port: 8096
+      targetPort: 8096
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontier-graph-fraud
+  namespace: paypulse-production
+  labels:
+    app: frontier-graph-fraud
+    tier: research
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: frontier-graph-fraud
+  template:
+    metadata:
+      labels:
+        app: frontier-graph-fraud
+    spec:
+      containers:
+        - name: graph-fraud
+          image: paypulse/frontier-graph-fraud:latest
+          ports:
+            - containerPort: 8097
+          resources:
+            requests:
+              cpu: "300m"
+              memory: "512Mi"
+            limits:
+              cpu: "1500m"
+              memory: "1.5Gi"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8097
+            initialDelaySeconds: 15
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontier-graph-fraud-svc
+  namespace: paypulse-production
+spec:
+  selector:
+    app: frontier-graph-fraud
+  ports:
+    - port: 8097
+      targetPort: 8097
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontier-tla-hold
+  namespace: paypulse-production
+  labels:
+    app: frontier-tla-hold
+    tier: research
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: frontier-tla-hold
+  template:
+    metadata:
+      labels:
+        app: frontier-tla-hold
+    spec:
+      containers:
+        - name: tla-hold
+          image: paypulse/frontier-tla-hold:latest
+          ports:
+            - containerPort: 8098
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8098
+            initialDelaySeconds: 15
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontier-tla-hold-svc
+  namespace: paypulse-production
+spec:
+  selector:
+    app: frontier-tla-hold
+  ports:
+    - port: 8098
+      targetPort: 8098
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontier-pqc-agility
+  namespace: paypulse-production
+  labels:
+    app: frontier-pqc-agility
+    tier: research
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: frontier-pqc-agility
+  template:
+    metadata:
+      labels:
+        app: frontier-pqc-agility
+    spec:
+      containers:
+        - name: pqc-agility
+          image: paypulse/frontier-pqc-agility:latest
+          ports:
+            - containerPort: 8099
+          resources:
+            requests:
+              cpu: "300m"
+              memory: "512Mi"
+            limits:
+              cpu: "1500m"
+              memory: "1Gi"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8099
+            initialDelaySeconds: 15
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontier-pqc-agility-svc
+  namespace: paypulse-production
+spec:
+  selector:
+    app: frontier-pqc-agility
+  ports:
+    - port: 8099
+      targetPort: 8099
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontier-flowscore
+  namespace: paypulse-production
+  labels:
+    app: frontier-flowscore
+    tier: research
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: frontier-flowscore
+  template:
+    metadata:
+      labels:
+        app: frontier-flowscore
+    spec:
+      containers:
+        - name: flowscore
+          image: paypulse/frontier-flowscore:latest
+          ports:
+            - containerPort: 8100
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8100
+            initialDelaySeconds: 15
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontier-flowscore-svc
+  namespace: paypulse-production
+spec:
+  selector:
+    app: frontier-flowscore
+  ports:
+    - port: 8100
+      targetPort: 8100

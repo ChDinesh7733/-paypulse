@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: paypulse-production
+  labels:
+    environment: production
+    app.kubernetes.io/part-of: paypulse
+    istio-injection: enabled

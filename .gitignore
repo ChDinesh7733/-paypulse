@@ -1,0 +1,58 @@
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Bytecode
+*.class
+
+# Node / Frontend
+node_modules/
+dist/
+dist-ssr/
+.next/
+*.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Database
+*.mv.db
+*.trace.db
+*.db
+
+# Python
+__pycache__/
+*.pyc
+
+# zkML Generated Artifacts (SRS, PK, VK, compiled models)
+zkml_artifacts/
+*.srs
+*.key
+*.compiled
+.ezkl_home/
+.ezkl_artifacts/
+scratch/

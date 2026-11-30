@@ -1,0 +1,26 @@
+server:
+  port: 8102
+
+spring:
+  application:
+    name: frontier-recursive-stark
+
+paypulse:
+  frontier:
+    stark:
+      tier1-batch-size: 128
+      post-quantum-algorithm: "ML-DSA-65"
+      circuit-degree: 1024
+      security-level-bits: 192
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

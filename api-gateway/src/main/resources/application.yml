@@ -1,0 +1,57 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+              - PATCH
+            allowedHeaders: "*"
+            exposedHeaders:
+              - "X-Trace-Id"
+              - "Idempotency-Key"
+              - "Content-Disposition"
+
+      routes:
+        # Route 1: Wallet Service (Port 8081)
+        - id: wallet-service
+          uri: ${WALLET_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/v1/wallets/**
+
+        # Route 2: Payment Service (Port 8082)
+        - id: payment-service
+          uri: ${PAYMENT_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/v1/payments/**
+
+        # Route 3: Notification Service (Port 8083)
+        - id: notification-service
+          uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8083}
+          predicates:
+            - Path=/api/v1/notifications/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    gateway:
+      enabled: true

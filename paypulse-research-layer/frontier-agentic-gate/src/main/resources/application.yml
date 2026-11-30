@@ -1,0 +1,26 @@
+server:
+  port: 8103
+
+spring:
+  application:
+    name: frontier-agentic-gate
+
+paypulse:
+  frontier:
+    agentic:
+      realm: "PayPulseAgenticCommerce"
+      challenge-validity-ms: 60000
+      risk-hold-threshold: 0.75
+      secret-key: "CanonicalPayPulseAgenticSecretKey2026FIPS"
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

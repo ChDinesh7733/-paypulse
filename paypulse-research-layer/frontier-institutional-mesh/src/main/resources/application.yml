@@ -1,0 +1,27 @@
+server:
+  port: 8104
+
+spring:
+  application:
+    name: frontier-institutional-mesh
+
+paypulse:
+  frontier:
+    mesh:
+      mpc:
+        threshold: 2
+        total-shares: 3
+      did:
+        registry-domain: "paypulse.network"
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
