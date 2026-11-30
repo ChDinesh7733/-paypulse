@@ -35,7 +35,10 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives import hashes
 import pyotp
-import webauthn
+try:
+    import webauthn
+except ImportError:
+    webauthn = None
 from argon2 import PasswordHasher, Type
 
 from config import settings

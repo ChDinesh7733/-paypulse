@@ -30,9 +30,18 @@ from typing import Dict, Any, List, Optional, Tuple
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
-import onnx
-from onnx import helper, TensorProto
-import ezkl
+try:
+    import onnx
+    from onnx import helper, TensorProto
+except ImportError:
+    onnx = None
+    helper = None
+    TensorProto = None
+
+try:
+    import ezkl
+except ImportError:
+    ezkl = None
 
 logger = logging.getLogger("paypulse.zkml")
 logger.setLevel(logging.INFO)
