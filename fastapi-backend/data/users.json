@@ -1,0 +1,118 @@
+{
+  "alex.morgan@paypulse.corp": {
+    "id": "usr_alex_morgan",
+    "email": "alex.morgan@paypulse.corp",
+    "passwordHash": "$2a$10$4KkAogHzgTrwagPEc7MDMumnsgwTnRUFFcB7IMPflCdK1Pz.vQ3T.",
+    "role": "MERCHANT",
+    "createdAt": "2026-11-30T06:40:50.772Z",
+    "passkeys": []
+  },
+  "merchant@paypulse.corp": {
+    "id": "usr_merchant",
+    "email": "merchant@paypulse.corp",
+    "passwordHash": "$2a$10$ND2CEUqZU/d4hfp2qzzA4eQ9k.uMV3OzdVdzrnspo.AH9x/HHPf5G",
+    "role": "MERCHANT",
+    "createdAt": "2026-11-30T06:40:50.837Z",
+    "passkeys": []
+  },
+  "auditor@paypulse.corp": {
+    "id": "usr_auditor",
+    "email": "auditor@paypulse.corp",
+    "passwordHash": "$2a$10$2eMmWIbIL/XFftcrsaAhO.WKzIcR1PE.zdWFa.JwuBwY5KTKpGr1W",
+    "role": "AUDITOR",
+    "createdAt": "2026-11-30T06:40:50.908Z",
+    "passkeys": []
+  },
+  "admin@paypulse.corp": {
+    "id": "usr_admin",
+    "email": "admin@paypulse.corp",
+    "passwordHash": "$2a$10$PiGZvFBPuA7zSsi5UwjLmuCWYWofranhFS3jBeZ1TXY5wNq8Ga5Au",
+    "role": "MAKER_ADMIN",
+    "createdAt": "2026-11-30T06:40:50.977Z",
+    "passkeys": []
+  },
+  "23me1a4276@rcee.ac.in": {
+    "id": "usr_1796020922489_hpqj1g",
+    "email": "23me1a4276@rcee.ac.in",
+    "passwordHash": "$2a$10$VMrPAQ7fhnZMyXyOrtRReeClzDcOT9PmDFhpu4qjCSFsasLF0552u",
+    "role": "MERCHANT",
+    "createdAt": "2026-11-30T06:42:02.489Z",
+    "passkeys": [],
+    "lastLoginAt": "2026-11-30T06:42:24.929Z"
+  },
+  "dineshbabu.ch77@gmail.com": {
+    "id": "usr_1796022088501_kpf1cn",
+    "email": "dineshbabu.ch77@gmail.com",
+    "passwordHash": "$2a$10$3PKRhMr5vYnjnXNQq7JOwuEsRPR8Z174y.KlWotfjk/VBzYTRRObq",
+    "role": "MERCHANT",
+    "createdAt": "2026-11-30T07:01:28.501Z",
+    "recentOtps": [
+      {
+        "code": "545018",
+        "expiresAt": 1796033859928,
+        "purpose": "LOGIN"
+      }
+    ],
+    "passkeys": [],
+    "lastLoginAt": "2026-11-30T09:46:08.265Z",
+    "currentOtp": {
+      "code": "545018",
+      "expiresAt": 1796033859928,
+      "purpose": "LOGIN"
+    }
+  },
+  "dineshbabuch5@gmail.com": {
+    "id": "usr_1796030017815_os05gw",
+    "email": "dineshbabuch5@gmail.com",
+    "passwordHash": "$2a$10$xefAoDuMICCzVULNu5z6succ/B0fcx2MV8AKdW4oxsFJmS9ddj/FS",
+    "role": "MERCHANT",
+    "createdAt": "2026-11-30T09:13:37.815Z",
+    "recentOtps": [],
+    "passkeys": [],
+    "lastLoginAt": "2026-11-30T10:15:15.075Z"
+  },
+  "test.random.operator@gmail.com": {
+    "id": "usr_1796030804409_3odu8u",
+    "email": "test.random.operator@gmail.com",
+    "passwordHash": "$2a$10$tv9ZEoE.pdnAtyj129YLDOQS5Uyx7wl7JlCqWfk73FJJaoYCNO4TS",
+    "role": "MERCHANT",
+    "createdAt": "2026-11-30T09:26:44.409Z",
+    "passkeys": [],
+    "currentOtp": {
+      "code": "260695",
+      "expiresAt": 1796032004410,
+      "purpose": "LOGIN"
+    },
+    "recentOtps": [
+      {
+        "code": "260695",
+        "expiresAt": 1796032004410,
+        "purpose": "LOGIN"
+      }
+    ]
+  },
+  "merchant@paypulse.finance": {
+    "id": "usr_merchant",
+    "email": "merchant@paypulse.finance",
+    "passwordHash": "$argon2id$v=19$m=65536,t=3,p=4$3YEf5YW177MMvMw3TkpLTQ$V1oSWrCTHVfyT4d3gv8Nj3uQiebVB6K4OYkGxlbOhEg",
+    "role": "MERCHANT",
+    "createdAt": "2026-11-30T16:39:52.106140+00:00",
+    "passkeys": []
+  },
+  "auditor@paypulse.finance": {
+    "id": "usr_auditor",
+    "email": "auditor@paypulse.finance",
+    "passwordHash": "$argon2id$v=19$m=65536,t=3,p=4$eHAnEjYG/c1sZEhkNx5Tyg$YImDQ1kIy5BR9eLUlnlt9qlMeXLB1uOntD8CxKzgS1E",
+    "role": "AUDITOR",
+    "createdAt": "2026-11-30T16:39:52.156652+00:00",
+    "passkeys": []
+  },
+  "admin@paypulse.finance": {
+    "id": "usr_admin",
+    "email": "admin@paypulse.finance",
+    "passwordHash": "$argon2id$v=19$m=65536,t=3,p=4$WvDB4T4bpXimsIu25Q1Ouw$Kh81Kr5hupvvItCJYzJDLBFzSpZsCqMbY6OYIrB6CzE",
+    "role": "MAKER_ADMIN",
+    "createdAt": "2026-11-30T16:39:52.207240+00:00",
+    "passkeys": []
+  }
+}

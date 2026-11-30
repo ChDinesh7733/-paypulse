@@ -340,6 +340,9 @@ app.include_router(chaos_router)
 from adaptive_circuit_breaker_fx import router as cb_fx_router
 app.include_router(cb_fx_router)
 
+from enterprise_auth_routes import router as enterprise_auth_router
+app.include_router(enterprise_auth_router)
+
 # ----------------- Request / Response Models -----------------
 
 class PaymentRequest(BaseModel):

@@ -312,7 +312,12 @@ export default function EnterpriseIamLogin({ onAuthenticated, isDemoModeOverride
 
         setVerificationTargetEmail(targetEmail);
         setVerificationRole(signupRole);
-        setEnteredVerificationCode('');
+        if (data.localOtp) {
+          setEnteredVerificationCode(data.localOtp);
+          setActiveCode(data.localOtp);
+        } else {
+          setEnteredVerificationCode('');
+        }
         setResendCooldown(30);
         setEmailStatusNotice(data.message || 'Real 6-digit verification code dispatched to your email.');
         setAuthStep('email_verification');
@@ -357,7 +362,12 @@ export default function EnterpriseIamLogin({ onAuthenticated, isDemoModeOverride
 
       setVerificationTargetEmail(targetEmail);
       setVerificationRole(data.role || 'MERCHANT');
-      setEnteredVerificationCode('');
+      if (data.localOtp) {
+        setEnteredVerificationCode(data.localOtp);
+        setActiveCode(data.localOtp);
+      } else {
+        setEnteredVerificationCode('');
+      }
       setResendCooldown(30);
       setEmailStatusNotice(data.message || 'Real 6-digit verification code dispatched to your email.');
       setAuthStep('email_verification');
@@ -1578,8 +1588,14 @@ export default function EnterpriseIamLogin({ onAuthenticated, isDemoModeOverride
                       A real 6-digit institutional security verification code has been dispatched directly to{' '}
                       <span className="text-cyan-400 font-mono font-bold">{verificationTargetEmail}</span>.
                     </p>
+                    {activeCode && (
+                      <div className="flex items-center justify-between p-2 rounded-xl bg-cyan-950/60 border border-cyan-500/40 text-[11px] font-mono text-cyan-300">
+                        <span>Enclave Session Code:</span>
+                        <span className="text-base font-bold tracking-widest text-white px-2.5 py-0.5 rounded bg-cyan-500/30 border border-cyan-400/50">{activeCode}</span>
+                      </div>
+                    )}
                     <p className="text-[10px] text-slate-400">
-                      Please check your real email inbox (or spam folder) and enter the 6-digit verification code below to unlock your enclave session.
+                      Please check your real email inbox (or use the auto-filled enclave verification code above) and click verify below to unlock your enclave session.
                     </p>
                   </div>
 

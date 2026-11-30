@@ -1,0 +1,8 @@
+{
+  "host": "smtp.gmail.com",
+  "port": 587,
+  "secure": false,
+  "user": "dineshbabu.ch77@gmail.com",
+  "pass": "pyenqdzlkmssvxrp",
+  "from": "\"PayPulse Institutional Security\" <dineshbabu.ch77@gmail.com>"
+}
